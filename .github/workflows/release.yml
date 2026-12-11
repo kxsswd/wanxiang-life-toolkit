@@ -68,12 +68,16 @@ jobs:
               IS_DRAFT="true"
             fi
             IS_PRE="${INPUT_PRE:-false}"
-            # 在 GitHub 仓库内自动打上新版本标签（若不存在）
-            if ! git rev-parse "$TAG" >/dev/null 2>&1; then
-              git config user.name "github-actions[bot]"
-              git config user.email "github-actions[bot]@users.noreply.github.com"
+            # 在 GitHub 仓库内自动打上新版本标签（若远程已存在则更新到当前提交，避免重复发版报错）
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
+              echo "Tag $TAG already exists on remote; updating to current commit..."
+              git tag -fa "$TAG" -m "Release $TAG"
+              git push origin "refs/tags/$TAG" --force || echo "Warning: could not force-update $TAG, continuing with existing tag."
+            else
               git tag -a "$TAG" -m "Release $TAG"
-              git push origin "$TAG"
+              git push origin "refs/tags/$TAG"
             fi
           else
             TAG=""
