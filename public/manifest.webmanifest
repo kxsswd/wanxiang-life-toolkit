@@ -1,0 +1,21 @@
+{
+  "name": "万象生活 · Wanxiang Life Toolkit",
+  "short_name": "万象生活",
+  "description": "离线优先的多功能生活工具：峰谷电价、价格锚点、材质成分、节气风物与生存技能。",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
