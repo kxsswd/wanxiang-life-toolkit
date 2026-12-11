@@ -1,4 +1,4 @@
-name: Build & Release Multi-Platform
+name: Release v1.0.0 (Windows / Android / iOS Web)
 
 on:
   push:
@@ -8,26 +8,18 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 env:
   NODE_VERSION: '22'
 
 jobs:
-  build-desktop:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: windows-latest
-            args: ''
-          - platform: macos-latest
-            args: '--target aarch64-apple-darwin'
-          - platform: macos-latest
-            args: '--target x86_64-apple-darwin'
-          - platform: ubuntu-22.04
-            args: ''
-
-    runs-on: ${{ matrix.platform }}
+  # ==========================================
+  # 1. Windows 桌面端构建
+  # ==========================================
+  build-windows:
+    runs-on: windows-latest
 
     steps:
       - name: Checkout repository
@@ -40,31 +32,16 @@ jobs:
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
         with:
           workspaces: './src-tauri -> target'
 
-      - name: Install Linux system dependencies
-        if: matrix.platform == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libappindicator3-dev \
-            librsvg2-dev \
-            patchelf \
-            libssl-dev \
-            libayatana-appindicator3-dev \
-            libxdo-dev
-
       - name: Install frontend dependencies
         run: npm install
 
-      - name: Build Tauri app & publish desktop assets
+      - name: Build Windows installer & publish Release
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -72,12 +49,14 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
-          releaseName: 'Release ${{ github.ref_name }}'
-          releaseBody: '多平台自动构建产物，请按设备系统选择对应安装包。'
+          releaseName: 'Wanxiang Life Toolkit ${{ github.ref_name }}'
+          releaseBody: '包含 Windows 安装包、Android APK 以及 iOS 免签网页版 (PWA) 离线包。'
           releaseDraft: true
           prerelease: false
-          args: ${{ matrix.args }}
 
+  # ==========================================
+  # 2. Android 客户端构建 (ARM64 APK)
+  # ==========================================
   build-android:
     runs-on: ubuntu-latest
 
@@ -135,8 +114,11 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > src-tauri/gen/android/app/release-keystore.jks
-            printf "storeFile=release-keystore.jks\nkeyAlias=%s\nstorePassword=%s\nkeyPassword=%s\n" \
-              "$KEY_ALIAS" "$STORE_PASSWORD" "$KEY_PASSWORD" > src-tauri/gen/android/keystore.properties
+            printf "storeFile=release-keystore.jks
+keyAlias=%s
+storePassword=%s
+keyPassword=%s
+"               "$KEY_ALIAS" "$STORE_PASSWORD" "$KEY_PASSWORD" > src-tauri/gen/android/keystore.properties
           else
             echo "No ANDROID_KEYSTORE_BASE64 secret configured, skipping release signing."
           fi
@@ -156,20 +138,82 @@ jobs:
           path: android-dist/*.apk
           if-no-files-found: error
 
-  attach-android-release:
-    needs: [build-desktop, build-android]
+  # ==========================================
+  # 3. iOS 免签网页版 (PWA) 构建与静态包输出
+  # ==========================================
+  build-ios-web:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install frontend dependencies
+        run: npm install
+
+      - name: Build iOS Web PWA bundle
+        run: npm run build
+
+      - name: Package iOS Web PWA zip
+        run: |
+          mkdir -p ios-web-dist
+          cd dist && zip -r ../ios-web-dist/wanxiang-ios-web-pwa.zip .
+
+      - name: Upload iOS Web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-web-pwa
+          path: ios-web-dist/wanxiang-ios-web-pwa.zip
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  # ==========================================
+  # 4. 汇总上传至 GitHub Release
+  # ==========================================
+  attach-release-assets:
+    needs: [build-windows, build-android, build-ios-web]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download Android APK artifact
+      - name: Download Android APK
         uses: actions/download-artifact@v4
         with:
           name: android-apk
-          path: android-dist
+          path: release-extra
 
-      - name: Upload APK to GitHub Release
+      - name: Download iOS Web PWA zip
+        uses: actions/download-artifact@v4
+        with:
+          name: ios-web-pwa
+          path: release-extra
+
+      - name: Upload assets to GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${{ github.ref_name }}" android-dist/*.apk --clobber
+          gh release upload "${{ github.ref_name }}" release-extra/* --clobber
+
+  # ==========================================
+  # 5. 自动部署 iOS 免签网页版到 GitHub Pages
+  # ==========================================
+  deploy-ios-pages:
+    needs: [build-ios-web]
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
