@@ -114,11 +114,12 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > src-tauri/gen/android/app/release-keystore.jks
-            printf "storeFile=release-keystore.jks
-keyAlias=%s
-storePassword=%s
-keyPassword=%s
-"               "$KEY_ALIAS" "$STORE_PASSWORD" "$KEY_PASSWORD" > src-tauri/gen/android/keystore.properties
+            {
+              echo "storeFile=release-keystore.jks"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "storePassword=$STORE_PASSWORD"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > src-tauri/gen/android/keystore.properties
           else
             echo "No ANDROID_KEYSTORE_BASE64 secret configured, skipping release signing."
           fi
