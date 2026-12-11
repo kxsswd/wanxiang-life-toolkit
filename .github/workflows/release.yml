@@ -125,20 +125,19 @@ jobs:
           fi
 
       - name: Configure Android release signing (optional)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          echo "$KEYSTORE_B64" | base64 -d > src-tauri/gen/android/app/release-keystore.jks
-          cat <<EOF > src-tauri/gen/android/keystore.properties
-          storeFile=release-keystore.jks
-          keyAlias=${KEY_ALIAS}
-          storePassword=${STORE_PASSWORD}
-          keyPassword=${KEY_PASSWORD}
-          EOF
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > src-tauri/gen/android/app/release-keystore.jks
+            printf "storeFile=release-keystore.jks\nkeyAlias=%s\nstorePassword=%s\nkeyPassword=%s\n" \
+              "$KEY_ALIAS" "$STORE_PASSWORD" "$KEY_PASSWORD" > src-tauri/gen/android/keystore.properties
+          else
+            echo "No ANDROID_KEYSTORE_BASE64 secret configured, skipping release signing."
+          fi
 
       - name: Build Android APK
         run: npx tauri android build --apk --target aarch64
