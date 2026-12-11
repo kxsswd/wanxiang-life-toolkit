@@ -1,0 +1,357 @@
+{
+  "pack": {
+    "id": "core-china-2026",
+    "name": "万象生活 · 基础离线知识包",
+    "version": "1.0.0",
+    "author": "Wanxiang Official"
+  },
+  "electricity_tariffs": [
+    {
+      "id": "cn-zj-res-2026",
+      "region_code": "CN-ZJ",
+      "region_name": "浙江",
+      "user_type": "residential",
+      "billing_mode": "tiered",
+      "voltage_level": null,
+      "season_months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "time_slots": [
+        {
+          "period": "peak",
+          "start": "08:00",
+          "end": "22:00",
+          "price": 0.568
+        },
+        {
+          "period": "valley",
+          "start": "22:00",
+          "end": "08:00",
+          "price": 0.288
+        }
+      ],
+      "tiers": [
+        {
+          "tier": 1,
+          "max_kwh": 2760,
+          "surcharge": 0.0
+        },
+        {
+          "tier": 2,
+          "max_kwh": 4800,
+          "surcharge": 0.05
+        },
+        {
+          "tier": 3,
+          "max_kwh": null,
+          "surcharge": 0.3
+        }
+      ],
+      "demand_fee": null,
+      "effective_date": "2026-01-01",
+      "notes": "浙江居民峰谷电价，一户一表按年累计阶梯加价；谷段适合电动车充电与储水式热水器加热。"
+    }
+  ],
+  "fabric_fibers": [
+    {
+      "id": "lyocell",
+      "standard_name": "莱赛尔纤维",
+      "category": "regenerated",
+      "trade_aliases": [
+        "天丝",
+        "Tencel",
+        "冰丝(部分商家简称)"
+      ],
+      "craft_variants": [
+        "高支高密",
+        "交织斜纹"
+      ],
+      "scores": {
+        "breathability": 5,
+        "wrinkle_resist": 2,
+        "pilling_resist": 3,
+        "shrink_resist": 3,
+        "elasticity": 2
+      },
+      "blend_rules": [
+        {
+          "min_pct": 60,
+          "max_pct": 100,
+          "effect": "凉感垂坠显著，但湿态强力下降，摩擦易发白起毛"
+        },
+        {
+          "min_pct": 20,
+          "max_pct": 40,
+          "effect": "与棉或亚麻混纺可大幅改善干硬感并提升抗皱性"
+        }
+      ],
+      "care_warnings": [
+        "禁止高温浸泡与强力拧干，易导致纤维原纤化发白",
+        "建议套细密洗衣袋冷水轻柔机洗，反面阴干不可暴晒"
+      ],
+      "summary": "以木浆为原料的环保再生纤维素纤维，吸湿透气优于纯棉，常被电商称为天丝。"
+    },
+    {
+      "id": "spandex",
+      "standard_name": "聚氨酯弹性纤维（氨纶）",
+      "category": "synthetic",
+      "trade_aliases": [
+        "莱卡",
+        "Lycra",
+        "弹力丝"
+      ],
+      "craft_variants": [
+        "包芯纱"
+      ],
+      "scores": {
+        "breathability": 2,
+        "wrinkle_resist": 4,
+        "pilling_resist": 4,
+        "shrink_resist": 4,
+        "elasticity": 5
+      },
+      "blend_rules": [
+        {
+          "min_pct": 2,
+          "max_pct": 5,
+          "effect": "黄金弹力区间，兼顾贴身回弹与耐用度"
+        },
+        {
+          "min_pct": 8,
+          "max_pct": 20,
+          "effect": "高弹塑形（多见于瑜伽服），但忌高温烘干以免弹性快速老化"
+        }
+      ],
+      "care_warnings": [
+        "严禁含氯漂白剂（如 84 消毒液），会导致氨纶直接脆断失去弹性",
+        "避免超过 60℃ 烘干或高温熨烫"
+      ],
+      "summary": "高弹性合成纤维，几乎不单独织布，通常以 2%–10% 比例混纺提升衣物舒适度。"
+    }
+  ],
+  "chemical_ingredients": [
+    {
+      "id": "niacinamide",
+      "name": "烟酰胺",
+      "aliases": [
+        "维生素B3",
+        "Niacinamide"
+      ],
+      "domain": "skincare",
+      "unit": "%",
+      "effective_min": 2.0,
+      "optimal_range": "2%–5%",
+      "safe_upper_limit": 10.0,
+      "dose_effects": [
+        {
+          "dose": "2%",
+          "effect": "辅助控油、促进神经酰胺合成与屏障修护"
+        },
+        {
+          "dose": "3%–5%",
+          "effect": "抑制黑色素向表皮转运，温和提亮肤色，耐受性最佳"
+        }
+      ],
+      "overdose_risks": "高浓度易引起面部潮红、刺痛或脱皮。"
+    },
+    {
+      "id": "sodium_hypochlorite",
+      "name": "次氯酸钠（84 消毒液主成分）",
+      "aliases": [
+        "84消毒液",
+        "漂白水",
+        "NaClO"
+      ],
+      "domain": "household_cleaning",
+      "unit": "ppm",
+      "effective_min": 250,
+      "optimal_range": "250–500 ppm",
+      "safe_upper_limit": 1000,
+      "dose_effects": [
+        {
+          "dose": "250–500 ppm",
+          "effect": "常规地面、桌面与织物消毒（约 1:100 稀释 5% 原液）"
+        }
+      ],
+      "overdose_risks": "高浓度具有强腐蚀性与漂白性，不可用热水稀释。"
+    },
+    {
+      "id": "hydrochloric_acid_cleaner",
+      "name": "盐酸/酸性洁厕剂",
+      "aliases": [
+        "洁厕灵",
+        "草酸清洁剂",
+        "HCl"
+      ],
+      "domain": "household_cleaning",
+      "unit": "%",
+      "effective_min": 5.0,
+      "optimal_range": "5%–10%",
+      "safe_upper_limit": 10.0,
+      "dose_effects": [
+        {
+          "dose": "5%–10%",
+          "effect": "溶解马桶尿垢、水垢与铁锈斑渍"
+        }
+      ],
+      "overdose_risks": "严禁与含氯漂白剂混用。"
+    }
+  ],
+  "chemical_incompatibilities": [
+    {
+      "id": "incompat-84-toilet",
+      "ingredient_a_id": "sodium_hypochlorite",
+      "ingredient_b_id": "hydrochloric_acid_cleaner",
+      "severity": "fatal",
+      "reaction_summary": "剧烈反应瞬间生成大量黄绿色有毒氯气（Cl₂），在密闭卫生间内可导致急性肺水肿甚至窒息。",
+      "emergency_action": "立即屏气撤离现场至室外通风处，切勿返回冲水；若眼部或呼吸道剧痛立即拨打 120。"
+    }
+  ],
+  "seasonal_produce": [
+    {
+      "id": "east_china_sea_hairtail",
+      "name": "东海带鱼（冬带）",
+      "category": "seafood",
+      "solar_terms": [
+        "立冬",
+        "小雪",
+        "大雪",
+        "冬至"
+      ],
+      "peak_months": [
+        11,
+        12,
+        1
+      ],
+      "region_offset": {
+        "south": -10,
+        "central": 0,
+        "north": 10
+      },
+      "picking_tips": "眼黑亮不浑浊、银脂完整泛金属光泽、鱼身按压迅速回弹、无浓重氨水味。",
+      "storage_tips": "去内脏擦干水分切段，单层冷冻后装密封袋可存 1 个月。",
+      "cold_storage_warn": "南海或进口宽带鱼通常头大骨粗、眼大发黄，常年有冻货，口感明显柴于冬季东海小眼带鱼。"
+    }
+  ],
+  "regional_specialties": [
+    {
+      "id": "xinhui_chenpi",
+      "name": "新会陈皮",
+      "category": "specialty_food",
+      "province": "广东省",
+      "city": "江门市",
+      "core_origin": "江门市新会区梅江、天马、茶坑、东甲、西甲（银洲湖咸淡水交界核心区）",
+      "surrounding_origins": "江门开平、台山及珠三角周边种植区",
+      "wholesale_hubs": "广西浦北/灵山等地常有外地茶枝柑或工艺做旧皮冒充新会核心产区老皮",
+      "is_gi_certified": 1,
+      "flavor_profile": "果香复合柑油香与陈药香，冲泡汤色金黄透亮，回甘生津无刺喉酸涩感。",
+      "best_buy_months": [
+        10,
+        11,
+        12
+      ],
+      "anti_fake_tips": "一看油室大而密集透光；二闻清香无霉味与焦糖染色味；三试茶汤，做旧皮头泡即黑红且苦涩。"
+    }
+  ],
+  "survival_guides": [
+    {
+      "id": "oil_pan_fire",
+      "title": "厨房油锅起火应急处置",
+      "scenario": "home_emergency",
+      "symptom_keywords": [
+        "油锅起火",
+        "炒菜着火",
+        "厨房失火"
+      ],
+      "golden_window": "30 秒内（未引燃抽油烟机前）",
+      "redlines": [
+        "绝对禁止泼水！水遇高温热油会瞬间汽化爆燃",
+        "禁止直接端起着火的油锅向外跑动"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "title": "关火断气",
+          "detail": "第一时间关闭燃气灶开关与燃气总阀。"
+        },
+        {
+          "step": 2,
+          "title": "窒息灭火",
+          "detail": "手持锅盖或灭火毯，挡在身前从侧面平推严密盖住锅口。"
+        },
+        {
+          "step": 3,
+          "title": "静置冷却",
+          "detail": "盖紧后等待至少 3 分钟待油温降至燃点以下再掀盖。"
+        }
+      ],
+      "kit_checklist": [
+        "厨房专用灭火毯",
+        "水基型家用灭火器"
+      ]
+    }
+  ],
+  "tool_manuals": [
+    {
+      "id": "digital_multimeter",
+      "tool_name": "数字万用表",
+      "category": "electrical",
+      "symptom_keywords": [
+        "测电压",
+        "跳闸排查",
+        "查通断",
+        "测电池"
+      ],
+      "ppe_checklist": [
+        "检查表笔绝缘皮无破损、金属探针无松动",
+        "测量 220V 市电时手部干燥，手指严禁超过表笔护指挡环"
+      ],
+      "safety_redlines": [
+        "严禁在电阻档（Ω）或通断蜂鸣档下测量带电电路",
+        "严禁将红表笔插在 10A/mA 电流孔时直接并联测插座电压"
+      ],
+      "steps": [
+        {
+          "step": 1,
+          "title": "核对插孔",
+          "detail": "黑表笔插 COM 孔；测电压/电阻/通断时，红表笔必须插在 VΩmA 孔。"
+        },
+        {
+          "step": 2,
+          "title": "预估量程",
+          "detail": "测家用插座选 ACV 600V/750V 档；测干电池或电瓶选 DCV 20V 档。"
+        },
+        {
+          "step": 3,
+          "title": "稳手读数与复位",
+          "detail": "测毕将旋钮旋回 OFF 档或交流电压最高档。"
+        }
+      ],
+      "spec_table": [
+        {
+          "item": "家用市电标准",
+          "spec": "AC 220V ±10% (198V–242V)"
+        },
+        {
+          "item": "1.5V 碱性电池",
+          "spec": "满电 ≈ 1.55V–1.62V / 低于 1.2V 建议更换"
+        },
+        {
+          "item": "12V 汽车铅酸电瓶",
+          "spec": "熄火 12.4V–12.7V / 启动发电 13.8V–14.4V"
+        }
+      ]
+    }
+  ]
+}

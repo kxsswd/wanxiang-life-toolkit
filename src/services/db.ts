@@ -1,10 +1,19 @@
-import Database from "@tauri-apps/plugin-sql";
+let dbPromise: Promise<any> | null = null;
 
-let dbPromise: Promise<Database> | null = null;
+export function isTauriRuntime(): boolean {
+  return (
+    typeof window !== "undefined" &&
+    Boolean((window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__)
+  );
+}
 
-export function getDb(): Promise<Database> {
+export async function getDb() {
+  if (!isTauriRuntime()) {
+    throw new Error("Web PWA runtime does not use native SQLite");
+  }
   if (!dbPromise) {
-    dbPromise = Database.load("sqlite:wanxiang.db").then(async (db) => {
+    dbPromise = import("@tauri-apps/plugin-sql").then(async ({ default: Database }) => {
+      const db = await Database.load("sqlite:wanxiang.db");
       await db.execute("PRAGMA foreign_keys = ON;");
       return db;
     });

@@ -1,10 +1,5 @@
 import React from "react";
 
-/**
- * 默认轻量玻璃存根，确保开箱即可编译通过；
- * 本地或 CI 可运行 `npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json`
- * 替换为 bilalgursen/liquid-glass 的完整 WebGL2 组件。
- */
 export function GlassCard({
   live: _live,
   className = "",

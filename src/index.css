@@ -1,13 +1,60 @@
 @import "tailwindcss";
 
-.surface-css-frost {
-  background: rgba(255, 255, 255, 0.68);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+:root {
+  color-scheme: light dark;
+  --glass-rim-light: rgba(255, 255, 255, 0.72);
+  --glass-rim-dark: rgba(255, 255, 255, 0.16);
 }
 
+html {
+  scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.tabular-nums,
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+button, a, input, select {
+  touch-action: manipulation;
+}
+
+:focus-visible {
+  outline: 2px solid #0284c7;
+  outline-offset: 2px;
+}
+
+/* Atmospheric Glass: 轻量毛玻璃模式（双层景深 + 顶部镜面高光） */
+.surface-css-frost {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    inset 0 1px 0 var(--glass-rim-light),
+    0 10px 30px -10px rgba(15, 23, 42, 0.12);
+}
+
+/* 纯色省电 / 户外应急高对比模式（WCAG AA 极速渲染） */
 .surface-solid-eco {
   background: #ffffff;
   border: 1px solid #cbd5e1;
@@ -16,11 +63,43 @@
 
 @media (prefers-color-scheme: dark) {
   .surface-css-frost {
-    background: rgba(24, 24, 27, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(
+      180deg,
+      rgba(30, 32, 38, 0.78) 0%,
+      rgba(20, 22, 27, 0.68) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 1px 0 var(--glass-rim-dark),
+      0 12px 32px -10px rgba(0, 0, 0, 0.48);
   }
   .surface-solid-eco {
     background: #18181b;
     border: 1px solid #3f3f46;
   }
+}
+
+/* View Transitions API 柔和切页动画 */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: 180ms cubic-bezier(0.22, 1, 0.36, 1) both fade-out;
+  }
+  ::view-transition-new(root) {
+    animation: 220ms cubic-bezier(0.22, 1, 0.36, 1) both fade-in;
+  }
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* iOS PWA 底部安全区适配 */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }
