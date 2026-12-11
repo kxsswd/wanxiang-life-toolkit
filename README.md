@@ -6,10 +6,16 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v1.0.0-0ea5e9?style=flat-square" alt="Version" />
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20iOS%20PWA-10b981?style=flat-square" alt="Platforms" />
-  <img src="https://img.shields.io/badge/stack-Tauri%20v2%20%2B%20React%2019-6366f1?style=flat-square" alt="Tech Stack" />
+  <img src="https://img.shields.io/badge/version-v1.0.1-0284c7?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20iOS%20PWA-059669?style=flat-square" alt="Platforms" />
+  <img src="https://img.shields.io/badge/design-Atmospheric%20Glass%20%2B%20DESIGN.md-6366f1?style=flat-square" alt="Design" />
   <img src="https://img.shields.io/badge/license-MIT-slate?style=flat-square" alt="License" />
+</p>
+
+<p align="center">
+  <a href="https://kxsswd.github.io/wanxiang-life-toolkit/"><strong>🌐 立即打开 iOS 免签网页版 (PWA)</strong></a> ·
+  <a href="../../releases"><strong>📦 下载各平台安装包 (Releases)</strong></a> ·
+  <a href="./DESIGN.md"><strong>🎨 查看 DESIGN.md 视觉规范</strong></a>
 </p>
 
 ---
@@ -31,44 +37,42 @@
 
 ---
 
-## 下载与使用（v1.0.0）
+## 下载与使用（v1.0.1）
 
-前往仓库右侧 [**Releases**](../../releases) 页面下载对应平台产物：
-
-| 平台 | 产物格式 | 使用方式 |
+| 平台 | 获取方式 | 使用说明 |
 | :--- | :--- | :--- |
-| **Windows** | `.exe` / `.msi` | 下载安装包直接安装运行，数据本地 SQLite 离线存储。 |
-| **Android** | `.apk` | 下载 APK 安装包直接安装（支持 ARM64 现代机型）。 |
-| **iOS (免签版)** | `ios-web-pwa.zip` 或 GitHub Pages | **无需企业签名或越狱**：用 iPhone **Safari** 打开网页版地址，点击底部分享按钮 → **「添加到主屏幕」**，即可获得全屏、离线可用的类原生体验。 |
-
-> **如何一键开启 iOS 免签网页版在线地址？**  
-> 在仓库 `Settings → Pages` 中将 `Source` 设为 **GitHub Actions**，推送 `v1.0.0` 标签或手动运行工作流后，GitHub 会自动部署网页版并生成 `https://<你的用户名>.github.io/wanxiang-life-toolkit/` 专属链接。
+| **Windows** | [Releases](../../releases) `.exe` / `.msi` | 下载安装即可使用，数据存储于本地 SQLite。 |
+| **Android** | [Releases](../../releases) `.apk` | 下载 ARM64 安装包直接安装，离线可用。 |
+| **iOS (免签版)** | [在线打开网页版](https://kxsswd.github.io/wanxiang-life-toolkit/) | 使用 iPhone **Safari** 打开链接 → 点击底部分享按钮 → **「添加到主屏幕」**，全屏免签、支持离线缓存。 |
 
 ---
 
-## 视觉设计与省电降级
+## 在 GitHub 内一键发布新版本
 
-UI 参考 [`bilalgursen/liquid-glass`](https://github.com/bilalgursen/liquid-glass) 的玻璃拟态设计语言，并内置三级自适应渲染引擎：**液态玻璃 (WebGL2) → 轻量毛玻璃 (CSS) → 纯色省电/应急模式**，在低电量或不支持 WebGL2 的设备上自动无感降级。
+无需在本地命令行手动打标签，直接通过 GitHub 网页即可发布新版本：
+
+1. 打开仓库顶部 **Actions** → 左侧选择 **Release (Windows / Android / iOS Web)**。
+2. 点击右侧 **Run workflow**，在 `release_version` 中填入新版本号（例如 `v1.0.1`），勾选是否立即公开发布，点击 **Run workflow**。
+3. 流水线会自动打 Tag、并行构建 **Windows + Android + iOS Web PWA**、按 `.github/release.yml` 分类生成更新日志、上传全平台产物至 **Releases**，并同步刷新 GitHub Pages 网页版。
+
+*(也同样支持本地推送标签 `git tag v1.0.1 && git push origin v1.0.1` 自动触发。)*
 
 ---
 
-## 本地开发与发版
+## 视觉设计与现代 Web 工程实践
 
-```bash
-# 1. 安装依赖
-npm install
+- **规范化设计系统 (`DESIGN.md`)**：遵循 Google [`DESIGN.md`](https://github.com/google-labs-code/design.md) 规范，融合 **Atmospheric Glass** 与 [`bilalgursen/liquid-glass`](https://github.com/bilalgursen/liquid-glass) 玻璃层次，内置三级省电降级（`WebGL2` → `CSS 毛玻璃` → `纯色省电`）。
+- **现代 Web 动效与无障碍优化**：采用原生 **View Transitions API** 模块转场、中文输入法防抖保护（IME-safe）、`env(safe-area-inset-bottom)` iOS 底部安全区适配、`min-h-dvh` 动态视口及 WCAG AA 焦点环与 44px 触控热区。
 
-# 2. (可选) 拉取完整 WebGL2 Liquid Glass 组件替换轻量存根
-npx shadcn@4.24.1 add https://liquidglass.onemorethink.dev/r/liquid-glass.json
+---
 
-# 3. 启动桌面端开发调试 / 启动网页版预览
-npm run tauri dev
-npm run dev
-```
+## 更新日志 (Changelog)
 
-推送版本标签即可自动触发 **Windows + Android + iOS PWA** 三端构建并生成 Release：
+### v1.0.1
+- **新增 GitHub 内一键发版**：支持在 Actions 页面直接输入版本号自动打 Tag、生成分类更新日志并发布三端产物（新增 `.github/release.yml`）。
+- **引入 `DESIGN.md` 与 Atmospheric Glass 视觉升级**：建立机器可读设计规范文件，优化玻璃高光边框、暗黑对比度与无障碍焦点环。
+- **现代 Web 与 iOS PWA 体验增强**：接入原生 View Transitions 模块切页动效、中文输入法组合防误触发搜索、`dvh` 与 iOS 底部安全区适配。
+- **修复网页版白屏与兼容性**：固定 `vite.config.ts` 相对路径 `base: "./"`，并将 `@tauri-apps/plugin-sql` 改为按需动态导入，确保纯浏览器与 iOS Safari 零报错启动；工作流全面升级至 Node 24 原生 Actions。
 
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
+### v1.0.0
+- 首个三端统一版本，支持 Windows、Android 与免签 iOS Web PWA。
