@@ -1,220 +1,24 @@
-name: Release v1.0.0 (Windows / Android / iOS Web)
-
-on:
-  push:
-    tags:
-      - 'v*'
-  workflow_dispatch:
-
-permissions:
-  contents: write
-  pages: write
-  id-token: write
-
-env:
-  NODE_VERSION: '22'
-
-jobs:
-  # ==========================================
-  # 1. Windows 桌面端构建
-  # ==========================================
-  build-windows:
-    runs-on: windows-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Install Rust stable
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Rust cache
-        uses: swatinem/rust-cache@v2
-        with:
-          workspaces: './src-tauri -> target'
-
-      - name: Install frontend dependencies
-        run: npm install
-
-      - name: Build Windows installer & publish Release
-        uses: tauri-apps/tauri-action@v0
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-        with:
-          tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
-          releaseName: 'Wanxiang Life Toolkit ${{ github.ref_name }}'
-          releaseBody: '包含 Windows 安装包、Android APK 以及 iOS 免签网页版 (PWA) 离线包。'
-          releaseDraft: true
-          prerelease: false
-
-  # ==========================================
-  # 2. Android 客户端构建 (ARM64 APK)
-  # ==========================================
-  build-android:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Setup Java 17
-        uses: actions/setup-java@v5
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-
-      - name: Install Android SDK & NDK
-        run: |
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f | head -n 1)
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "ndk;27.0.12077973" "platforms;android-35" "build-tools;35.0.0"
-          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
-          echo "NDK_HOME=$SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
-          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
-
-      - name: Install Rust & Android target
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android
-
-      - name: Rust cache
-        uses: swatinem/rust-cache@v2
-        with:
-          workspaces: './src-tauri -> target'
-
-      - name: Install frontend dependencies
-        run: npm install
-
-      - name: Initialize Tauri Android project
-        run: |
-          if [ ! -d "src-tauri/gen/android" ]; then
-            npx tauri android init --ci
-          fi
-
-      - name: Configure Android release signing (optional)
-        env:
-          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > src-tauri/gen/android/app/release-keystore.jks
-            {
-              echo "storeFile=release-keystore.jks"
-              echo "keyAlias=$KEY_ALIAS"
-              echo "storePassword=$STORE_PASSWORD"
-              echo "keyPassword=$KEY_PASSWORD"
-            } > src-tauri/gen/android/keystore.properties
-          else
-            echo "No ANDROID_KEYSTORE_BASE64 secret configured, skipping release signing."
-          fi
-
-      - name: Build Android APK
-        run: npx tauri android build --apk --target aarch64
-
-      - name: Collect APK artifact
-        run: |
-          mkdir -p android-dist
-          find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" -exec cp {} android-dist/ \;
-
-      - name: Upload Android artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: android-apk
-          path: android-dist/*.apk
-          if-no-files-found: error
-
-  # ==========================================
-  # 3. iOS 免签网页版 (PWA) 构建与静态包输出
-  # ==========================================
-  build-ios-web:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-
-      - name: Install frontend dependencies
-        run: npm install
-
-      - name: Build iOS Web PWA bundle
-        run: npm run build
-
-      - name: Package iOS Web PWA zip
-        run: |
-          mkdir -p ios-web-dist
-          cd dist && zip -r ../ios-web-dist/wanxiang-ios-web-pwa.zip .
-
-      - name: Upload iOS Web artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: ios-web-pwa
-          path: ios-web-dist/wanxiang-ios-web-pwa.zip
-
-      - name: Upload GitHub Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
-
-  # ==========================================
-  # 4. 汇总上传至 GitHub Release
-  # ==========================================
-  attach-release-assets:
-    needs: [build-windows, build-android, build-ios-web]
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Download Android APK
-        uses: actions/download-artifact@v8
-        with:
-          name: android-apk
-          path: release-extra
-
-      - name: Download iOS Web PWA zip
-        uses: actions/download-artifact@v8
-        with:
-          name: ios-web-pwa
-          path: release-extra
-
-      - name: Upload assets to GitHub Release
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release upload "${{ github.ref_name }}" release-extra/* --clobber
-
-  # ==========================================
-  # 5. 自动部署 iOS 免签网页版到 GitHub Pages
-  # ==========================================
-  deploy-ios-pages:
-    needs: [build-ios-web]
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v5
-        continue-on-error: true
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+  categories:
+    - title: "✨ 新功能 (Features)"
+      labels:
+        - enhancement
+        - feature
+    - title: "🎨 UI 与交互优化 (UI & UX)"
+      labels:
+        - ui
+        - design
+    - title: "🐛 问题修复 (Bug Fixes)"
+      labels:
+        - bug
+        - fix
+    - title: "📦 构建与工程化 (CI/CD & Chores)"
+      labels:
+        - ci
+        - chore
+    - title: "其他变更 (Other Changes)"
+      labels:
+        - "*"
