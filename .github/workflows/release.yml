@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_version:
-        description: '发布版本号（如 v1.0.1；留空则仅执行测试构建与部署网页版）'
+        description: '发布版本号（如 v1.0.2；留空则仅执行测试构建与部署网页版）'
         required: false
         default: ''
         type: string
@@ -68,7 +68,6 @@ jobs:
               IS_DRAFT="true"
             fi
             IS_PRE="${INPUT_PRE:-false}"
-            # 在 GitHub 仓库内自动打上新版本标签（若远程已存在则更新到当前提交，避免重复发版报错）
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null 2>&1; then
@@ -91,7 +90,7 @@ jobs:
           echo "is_prerelease=$IS_PRE" >> "$GITHUB_OUTPUT"
 
   # ==========================================
-  # 1. Windows 桌面端构建
+  # 1. Windows 桌面端构建（支持签名自动更新产物）
   # ==========================================
   build-windows:
     needs: [prepare-release]
@@ -114,28 +113,51 @@ jobs:
         with:
           workspaces: './src-tauri -> target'
 
+      - name: Configure Windows Updater if signing key exists
+        shell: pwsh
+        env:
+          SIGN_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          PUB_KEY: ${{ secrets.TAURI_SIGNING_PUBLIC_KEY }}
+        run: |
+          if ($env:SIGN_KEY -and $env:PUB_KEY) {
+            Write-Host "Signing keys detected: enabling Windows auto-updater artifacts..."
+            $conf = Get-Content -Raw "src-tauri/tauri.conf.json" | ConvertFrom-Json
+            $conf.bundle.createUpdaterArtifacts = $true
+            $conf | Add-Member -NotePropertyName "plugins" -NotePropertyValue @{
+              updater = @{
+                pubkey = $env:PUB_KEY
+                endpoints = @("https://github.com/kxsswd/wanxiang-life-toolkit/releases/latest/download/latest.json")
+              }
+            } -Force
+            $conf | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 "src-tauri/tauri.conf.json"
+          } else {
+            Write-Host "No TAURI_SIGNING_PRIVATE_KEY/PUBLIC_KEY secrets found; building standard installer."
+          }
+
       - name: Install frontend dependencies
         run: npm install
 
       - name: Build Windows installer
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: npx tauri build
 
       - name: Collect Windows installers
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path windows-dist | Out-Null
-          Get-ChildItem -Path src-tauri/target/release/bundle -Recurse -Include *.exe,*.msi | Copy-Item -Destination windows-dist/
-          Get-ChildItem windows-dist/
+          New-Item -ItemType Directory -Force -Path win-dist | Out-Null
+          Get-ChildItem -Path "src-tauri/target/release/bundle" -Recurse -Include *.exe,*.msi,*.sig | Copy-Item -Destination win-dist/
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v7
         with:
-          name: windows-installers
-          path: windows-dist/*
+          name: windows-installer
+          path: win-dist/*
           if-no-files-found: error
 
   # ==========================================
-  # 2. Android 客户端构建 (ARM64 APK)
+  # 2. Android APK 构建 (aarch64)
   # ==========================================
   build-android:
     needs: [prepare-release]
@@ -156,16 +178,16 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Android SDK & NDK
+      - name: Setup Android SDK & NDK
         run: |
           SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          SDKMANAGER=$(find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f | head -n 1)
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          SDKMANAGER=$(command -v sdkmanager || find "$SDK_ROOT/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" "ndk;27.0.12077973" "platforms;android-35" "build-tools;35.0.0"
-          echo "ANDROID_HOME=$SDK_ROOT" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> $GITHUB_ENV
-          echo "NDK_HOME=$SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
-          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.0.12077973" >> $GITHUB_ENV
+          echo "NDK_HOME=$SDK_ROOT/ndk/27.0.12077973" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$SDK_ROOT/ndk/27.0.12077973" >> "$GITHUB_ENV"
 
       - name: Install Rust & Android target
         uses: dtolnay/rust-toolchain@stable
@@ -186,7 +208,7 @@ jobs:
             npx tauri android init --ci
           fi
 
-      - name: Configure Android release signing (optional)
+      - name: Configure Android Release Signing (optional)
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -194,13 +216,9 @@ jobs:
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           if [ -n "$KEYSTORE_B64" ]; then
-            echo "$KEYSTORE_B64" | base64 -d > src-tauri/gen/android/app/release-keystore.jks
-            {
-              echo "storeFile=release-keystore.jks"
-              echo "keyAlias=$KEY_ALIAS"
-              echo "storePassword=$STORE_PASSWORD"
-              echo "keyPassword=$KEY_PASSWORD"
-            } > src-tauri/gen/android/keystore.properties
+            echo "$KEYSTORE_B64" | base64 --decode > src-tauri/gen/android/release.keystore
+            printf "storeFile=../release.keystore\nkeyAlias=%s\nstorePassword=%s\nkeyPassword=%s\n" \
+              "$KEY_ALIAS" "$STORE_PASSWORD" "$KEY_PASSWORD" > src-tauri/gen/android/keystore.properties
           else
             echo "No ANDROID_KEYSTORE_BASE64 secret configured, skipping release signing."
           fi
@@ -208,7 +226,7 @@ jobs:
       - name: Build Android APK
         run: npx tauri android build --apk --target aarch64
 
-      - name: Collect APK artifact
+      - name: Collect APK artifacts
         run: |
           mkdir -p android-dist
           find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" -exec cp {} android-dist/ \;
@@ -221,7 +239,7 @@ jobs:
           if-no-files-found: error
 
   # ==========================================
-  # 3. iOS 免签网页版 (PWA) 构建与静态包输出
+  # 3. iOS 免签网页版 (PWA) 与静态包输出构建
   # ==========================================
   build-ios-web:
     needs: [prepare-release]
@@ -259,7 +277,7 @@ jobs:
           path: dist
 
   # ==========================================
-  # 4. 统一创建并发布 GitHub Release（自动生成更新日志）
+  # 4. 统一创建并发布 GitHub Release（生成 version.json 与更新日志）
   # ==========================================
   publish-github-release:
     needs: [prepare-release, build-windows, build-android, build-ios-web]
@@ -284,6 +302,22 @@ jobs:
         run: |
           mkdir -p final-assets
           find release-bundle -type f -exec cp {} final-assets/ \;
+
+          APK_FILE=$(ls final-assets/*.apk 2>/dev/null | head -n 1 | xargs -r basename)
+          WIN_FILE=$(ls final-assets/*.exe 2>/dev/null | head -n 1 | xargs -r basename)
+          BASE_DL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}"
+
+          cat > final-assets/version.json <<EOF
+          {
+            "version": "${TAG#v}",
+            "tag": "${TAG}",
+            "published_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "android_apk_url": "${APK_FILE:+${BASE_DL}/${APK_FILE}}",
+            "windows_installer_url": "${WIN_FILE:+${BASE_DL}/${WIN_FILE}}",
+            "notes": "Wanxiang Life Toolkit ${TAG} 多端自动发布产物（Windows / Android / iOS Web PWA）。"
+          }
+          EOF
+
           ls -lh final-assets/
 
           FLAGS="--generate-notes"
@@ -293,7 +327,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" final-assets/* --clobber
           else
-            gh release create "$TAG" final-assets/*               --title "Wanxiang Life Toolkit $TAG"               $FLAGS
+            gh release create "$TAG" final-assets/* --title "Wanxiang Life Toolkit $TAG" $FLAGS
           fi
 
   # ==========================================
