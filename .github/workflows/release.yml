@@ -301,7 +301,7 @@ jobs:
           IS_PRE: ${{ needs.prepare-release.outputs.is_prerelease }}
         run: |
           mkdir -p final-assets
-          find release-bundle -type f -exec cp {} final-assets/ \;
+          find release-bundle -type f ! -name "artifact.tar" -exec cp {} final-assets/ \;
 
           APK_FILE=$(ls final-assets/*.apk 2>/dev/null | head -n 1 | xargs -r basename)
           WIN_FILE=$(ls final-assets/*.exe 2>/dev/null | head -n 1 | xargs -r basename)
