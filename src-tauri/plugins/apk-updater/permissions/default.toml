@@ -1,0 +1,8 @@
+[default]
+description = "Default permissions for apk-updater plugin"
+permissions = ["allow-download-and-install-apk"]
+
+[[permission]]
+identifier = "allow-download-and-install-apk"
+description = "Allows downloading and launching system APK installer on Android"
+commands.allow = ["download_and_install_apk"]

@@ -1,78 +1,50 @@
-# 万象生活 · Wanxiang Life Toolkit
+# 万象生活 · Wanxiang Life Toolkit `v1.0.2`
 
-<p align="center">
-  <strong>离线优先 · 零广告 · 跨平台多功能生活工具</strong><br/>
-  <sub>支持 Windows 桌面端 · Android 客户端 · iOS 免签网页版 (PWA)</sub>
+<p align="left">
+  <strong>纯离线优先 · 零广告 · 液态玻璃三端工具箱</strong><br />
+  支持 <strong>Windows 桌面端</strong>、<strong>Android 移动端</strong> 与 <strong>iOS 免签网页版 (PWA)</strong>
 </p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/version-v1.0.1-0284c7?style=flat-square" alt="Version" />
-  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20Android%20%7C%20iOS%20PWA-059669?style=flat-square" alt="Platforms" />
-  <img src="https://img.shields.io/badge/design-Atmospheric%20Glass%20%2B%20DESIGN.md-6366f1?style=flat-square" alt="Design" />
-  <img src="https://img.shields.io/badge/license-MIT-slate?style=flat-square" alt="License" />
-</p>
-
-<p align="center">
-  <a href="https://kxsswd.github.io/wanxiang-life-toolkit/"><strong>🌐 立即打开 iOS 免签网页版 (PWA)</strong></a> ·
-  <a href="../../releases"><strong>📦 下载各平台安装包 (Releases)</strong></a> ·
-  <a href="./DESIGN.md"><strong>🎨 查看 DESIGN.md 视觉规范</strong></a>
-</p>
+[![Release](https://github.com/kxsswd/wanxiang-life-toolkit/actions/workflows/release.yml/badge.svg)](https://github.com/kxsswd/wanxiang-life-toolkit/actions/workflows/release.yml)
 
 ---
 
-## 核心功能模块
+## v1.0.2 更新日志
 
-1. **每日行情与峰谷电力管家**
-   - **峰谷电价实时时钟**：支持居民阶梯与工商业分时电价配置，实时倒计时当前时段并内置大功率电器错峰省钱模拟器。
-   - **行情与价格锚点账本**：覆盖当日金价、铜价、油价、虚拟币，支持多笔价格锚点录入，自动计算加权均价、浮盈亏与目标预警线。
-2. **材质与化学成分解码器**
-   - **布料混纺计算器**：支持电商营销商品名（天丝、莱卡、冰丝等）反查国标纤维，实时评估五维体感评分与最严洗涤禁忌。
-   - **化学成分红线检测**：覆盖护肤浓度、膳食补剂、食品添加剂与居家消杀，提示起效阈值与安全上限，并内置高危混用警报（如 84 消毒液 + 洁厕灵）。
-3. **二十四节气风物与产地溯源**
-   - **节气应季菜篮子**：根据当前节气与四大气候带（华南/长江/华北/东北）物候偏移，推荐当季水果、蔬菜与海鲜及挑选口诀。
-   - **地方风物三级产区**：区分地理标志核心产区、周边辐射产区与集散地，支持按省市与特产名双向检索及防伪避坑。
-4. **100% 离线生存技能与工具手册**
-   - **应急处置卡**：内置黄金处置窗口与顶部红线禁区置顶（如油锅起火禁泼水）。
-   - **工具实操手册**：支持按症状反向检索，电工/五金类工具强制完成 PPE 安全确认后解锁标准步骤与规格表。
+1. **三端软件内更新（无需跳转浏览器）**：
+   - **Windows**：接入 `tauri-plugin-updater` + `tauri-plugin-process`，配置签名密钥后支持软件内下载、校验并自动重启更新。
+   - **Android**：新增原生 `apk-updater` 插件，软件内下载 APK 后通过 `FileProvider` 直接拉起系统安装器（不再跳转浏览器或手动翻找文件）。
+   - **iOS Web PWA**：Service Worker 支持页面内一键更新缓存并自动重载；内置**国内 GitHub 镜像加速前缀**设置。
+2. **全国 31 省区与省内区域细分联动**：顶栏新增全局地域选择器（涵盖广东珠三角/两翼、蒙西/蒙东电网、河北南网/冀北、川西高原/盆地、南北疆等细分），自动联动电价、油价、充电站与节气物候。
+3. **7 大模块化 JSON 知识包选择下载中心**：新增 `public/packs/` 全量资料库，支持按需勾选在线下载或本地导入，以及个人锚点/收藏 JSON 一键备份。
+4. **行情全面扩容**：补全 **92#/95#/98#/0#/-10#/-20# 成品油**、**国网 e 充电/特来电/星星/小桔/特斯拉超充**电价与**自定义充电站收藏**，以及 **BTC/ETH/SOL/BNB/XRP/DOGE/USDT** 主流币实时刷新与离线缓存。
+5. **布料与成分库扩容**：扩展 15 大类 30+ 市面布料，新增 **GB 2760 食品添加剂（含 E 编码）**、**常见 OTC 药品成分与双硫仑/肝损伤联用红线**、**日化清洁与护肤活性成分**。
+6. **24 节气 × 72 候完整物候**：补全全年 24 节气三候、应季果蔬海产、食俗养生与地标特产防伪。
+7. **全场景应急生存手册**：覆盖 **行车涉水爆胎、居家燃气油锅、地震避险、野外失温蛇咬、海姆立克/CPR 急救** 与 **120/119/110/122** 热线置顶。
 
 ---
 
-## 下载与使用（v1.0.1）
+## 三端获取与使用方式
 
-| 平台 | 获取方式 | 使用说明 |
+| 平台 | 形态 | 获取方式 |
 | :--- | :--- | :--- |
-| **Windows** | [Releases](../../releases) `.exe` / `.msi` | 下载安装即可使用，数据存储于本地 SQLite。 |
-| **Android** | [Releases](../../releases) `.apk` | 下载 ARM64 安装包直接安装，离线可用。 |
-| **iOS (免签版)** | [在线打开网页版](https://kxsswd.github.io/wanxiang-life-toolkit/) | 使用 iPhone **Safari** 打开链接 → 点击底部分享按钮 → **「添加到主屏幕」**，全屏免签、支持离线缓存。 |
+| **iOS (免签网页版)** | Safari PWA | 访问 [GitHub Pages 在线版](https://kxsswd.github.io/wanxiang-life-toolkit/) → 底部分享 → **「添加到主屏幕」** |
+| **Android** | `.apk` 安装包 | 前往 [Releases](https://github.com/kxsswd/wanxiang-life-toolkit/releases) 下载（v1.0.2 起支持软件内自动更新） |
+| **Windows** | `.exe` / `.msi` | 前往 [Releases](https://github.com/kxsswd/wanxiang-life-toolkit/releases) 下载对应安装包 |
 
 ---
 
-## 在 GitHub 内一键发布新版本
+## 启用 Windows 软件内自动更新签名（只需配置一次）
 
-无需在本地命令行手动打标签，直接通过 GitHub 网页即可发布新版本：
+在本地执行以下命令生成签名密钥对：
 
-1. 打开仓库顶部 **Actions** → 左侧选择 **Release (Windows / Android / iOS Web)**。
-2. 点击右侧 **Run workflow**，在 `release_version` 中填入新版本号（例如 `v1.0.1`），勾选是否立即公开发布，点击 **Run workflow**。
-3. 流水线会自动打 Tag、并行构建 **Windows + Android + iOS Web PWA**、按 `.github/release.yml` 分类生成更新日志、上传全平台产物至 **Releases**，并同步刷新 GitHub Pages 网页版。
+```bash
+npx tauri signer generate -w ~/.tauri/wanxiang.key
+```
 
-*(也同样支持本地推送标签 `git tag v1.0.1 && git push origin v1.0.1` 自动触发。)*
+将生成的私钥内容、`TAURI_SIGNING_PRIVATE_KEY_PASSWORD` 密码以及 `.pub` 公钥内容分别写入 GitHub 仓库 **Settings → Secrets and variables → Actions** 中的：
+- `TAURI_SIGNING_PRIVATE_KEY`
+- `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`
+- `TAURI_SIGNING_PUBLIC_KEY`
 
----
-
-## 视觉设计与现代 Web 工程实践
-
-- **规范化设计系统 (`DESIGN.md`)**：遵循 Google [`DESIGN.md`](https://github.com/google-labs-code/design.md) 规范，融合 **Atmospheric Glass** 与 [`bilalgursen/liquid-glass`](https://github.com/bilalgursen/liquid-glass) 玻璃层次，内置三级省电降级（`WebGL2` → `CSS 毛玻璃` → `纯色省电`）。
-- **现代 Web 动效与无障碍优化**：采用原生 **View Transitions API** 模块转场、中文输入法防抖保护（IME-safe）、`env(safe-area-inset-bottom)` iOS 底部安全区适配、`min-h-dvh` 动态视口及 WCAG AA 焦点环与 44px 触控热区。
-
----
-
-## 更新日志 (Changelog)
-
-### v1.0.1
-- **新增 GitHub 内一键发版**：支持在 Actions 页面直接输入版本号自动打 Tag、生成分类更新日志并发布三端产物（新增 `.github/release.yml`）。
-- **引入 `DESIGN.md` 与 Atmospheric Glass 视觉升级**：建立机器可读设计规范文件，优化玻璃高光边框、暗黑对比度与无障碍焦点环。
-- **现代 Web 与 iOS PWA 体验增强**：接入原生 View Transitions 模块切页动效、中文输入法组合防误触发搜索、`dvh` 与 iOS 底部安全区适配。
-- **修复网页版白屏与兼容性**：固定 `vite.config.ts` 相对路径 `base: "./"`，并将 `@tauri-apps/plugin-sql` 改为按需动态导入，确保纯浏览器与 iOS Safari 零报错启动；工作流全面升级至 Node 24 原生 Actions。
-
-### v1.0.0
-- 首个三端统一版本，支持 Windows、Android 与免签 iOS Web PWA。
+未配置以上密钥时，工作流仍会正常构建标准 Windows 安装包，不会阻塞发布。

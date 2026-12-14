@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.2",
+  "updated_at": "2026-12-12",
+  "packs": [
+    {
+      "id": "pack-regions-energy-v102",
+      "filename": "pack-regions-energy.json",
+      "name": "全国31省能源与行情扩展包（电价/油价/充电站/主流币）",
+      "category": "能源与行情",
+      "description": "31省区电网分时电价、92/95/98/柴油限价与主流加密货币",
+      "version": "1.0.2",
+      "item_count": 25,
+      "size_kb": 14.4
+    },
+    {
+      "id": "pack-fabrics-v102",
+      "filename": "pack-fabrics.json",
+      "name": "市面常见纺织布料与混纺解码全库",
+      "category": "材质解码",
+      "description": "15大类30+市面布料（天丝/冰丝/醋酸/羊绒/ePTFE等）与洗护红线",
+      "version": "1.0.2",
+      "item_count": 15,
+      "size_kb": 14.2
+    },
+    {
+      "id": "pack-ingredients-food-v102",
+      "filename": "pack-ingredients-food.json",
+      "name": "食品成分与GB2760高频添加剂红线库",
+      "category": "食品成分",
+      "description": "GB2760高频添加剂（E编码）、隐形糖、反式脂肪与PKU红线",
+      "version": "1.0.2",
+      "item_count": 11,
+      "size_kb": 6.8
+    },
+    {
+      "id": "pack-ingredients-pharma-v102",
+      "filename": "pack-ingredients-pharma.json",
+      "name": "常见OTC药品成分、安全上限与联用禁忌库",
+      "category": "药品成分",
+      "description": "常见OTC解热镇痛/感冒止咳成分、重复用药与双硫仑禁忌",
+      "version": "1.0.2",
+      "item_count": 9,
+      "size_kb": 6.0
+    },
+    {
+      "id": "pack-ingredients-home-v102",
+      "filename": "pack-ingredients-home.json",
+      "name": "居家日化清洁消毒与护肤成分库",
+      "category": "日化护肤",
+      "description": "84/洁厕灵/季铵盐与A醇/水杨酸/烟酰胺安全区间及混用红线",
+      "version": "1.0.2",
+      "item_count": 8,
+      "size_kb": 4.7
+    },
+    {
+      "id": "pack-almanac-24terms-v102",
+      "filename": "pack-almanac-24terms.json",
+      "name": "24节气×72候物候全库与地理标志特产包",
+      "category": "节气物候",
+      "description": "全年24节气×72候物候档案、各区应季果蔬与地理标志特产",
+      "version": "1.0.2",
+      "item_count": 32,
+      "size_kb": 21.7
+    },
+    {
+      "id": "pack-survival-all-v102",
+      "filename": "pack-survival-all.json",
+      "name": "全场景应急生存与五金安全手册（行车/居家/地震/野外）",
+      "category": "多场景生存",
+      "description": "行车涉水爆胎、居家燃气油锅、地震、野外失温蛇咬与急救手册",
+      "version": "1.0.2",
+      "item_count": 9,
+      "size_kb": 14.0
+    }
+  ]
+}

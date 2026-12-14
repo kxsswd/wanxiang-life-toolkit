@@ -1,0 +1,688 @@
+{
+  "pack": {
+    "id": "pack-almanac-24terms-v102",
+    "name": "24节气×72候物候全库与地理标志特产包",
+    "version": "1.0.2",
+    "author": "Wanxiang Official"
+  },
+  "seasonal_produce": [
+    {
+      "id": "term-01",
+      "name": "立春 (2月3-5日)",
+      "category": "fruit",
+      "solar_terms": [
+        "立春"
+      ],
+      "peak_months": [
+        2
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】东风解冻、蛰虫始振、鱼陟负冰。\n【应季食鲜】推荐：春饼、春卷、白萝卜（咬春）。",
+      "storage_tips": "【养生起居】春捂防风寒，护肝少怒",
+      "cold_storage_warn": "【气候提示】南早北迟，北方防倒春寒"
+    },
+    {
+      "id": "term-02",
+      "name": "雨水 (2月18-20日)",
+      "category": "vegetable",
+      "solar_terms": [
+        "雨水"
+      ],
+      "peak_months": [
+        2
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】獭祭鱼、鸿雁来、草木萌动。\n【应季食鲜】推荐：春笋、荠菜、红枣小米粥。",
+      "storage_tips": "【养生起居】健脾祛湿，防早春阴雨关节冷",
+      "cold_storage_warn": "【气候提示】南方湿冷回南天，北方渐融雪"
+    },
+    {
+      "id": "term-03",
+      "name": "惊蛰 (3月5-7日)",
+      "category": "seafood",
+      "solar_terms": [
+        "惊蛰"
+      ],
+      "peak_months": [
+        3
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】桃始华、仓庚鸣、鹰化为鸠。\n【应季食鲜】推荐：雪梨（惊蛰吃梨）、香椿芽、春韭。",
+      "storage_tips": "【养生起居】春雷醒虫，注意防过敏性鼻炎",
+      "cold_storage_warn": "【气候提示】华南春耕忙，华北风干物燥"
+    },
+    {
+      "id": "term-04",
+      "name": "春分 (3月20-22日)",
+      "category": "fruit",
+      "solar_terms": [
+        "春分"
+      ],
+      "peak_months": [
+        3
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】玄鸟至、雷乃发声、始电。\n【应季食鲜】推荐：春菜汤、马兰头、刀鱼/春茶。",
+      "storage_tips": "【养生起居】昼夜等长，饮食寒热均衡",
+      "cold_storage_warn": "【气候提示】江南入春盛花期，西北防沙尘"
+    },
+    {
+      "id": "term-05",
+      "name": "清明 (4月4-6日)",
+      "category": "vegetable",
+      "solar_terms": [
+        "清明"
+      ],
+      "peak_months": [
+        4
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】桐始华、田鼠化为鴽、虹始见。\n【应季食鲜】推荐：青团（艾草）、明前龙井/碧螺春、螺蛳。",
+      "storage_tips": "【养生起居】踏青防花粉过敏，慎防山林火灾",
+      "cold_storage_warn": "【气候提示】南方清明雨纷纷，注意防潮"
+    },
+    {
+      "id": "term-06",
+      "name": "谷雨 (4月19-21日)",
+      "category": "seafood",
+      "solar_terms": [
+        "谷雨"
+      ],
+      "peak_months": [
+        4
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】萍始生、鸣鸠拂其羽、戴胜降于桑。\n【应季食鲜】推荐：谷雨茶、香椿、樱桃、桑葚。",
+      "storage_tips": "【养生起居】雨水充沛防湿邪，忌过度生冷",
+      "cold_storage_warn": "【气候提示】华南开始入汛，北方柳絮高峰"
+    },
+    {
+      "id": "term-07",
+      "name": "立夏 (5月5-7日)",
+      "category": "fruit",
+      "solar_terms": [
+        "立夏"
+      ],
+      "peak_months": [
+        5
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】蝼蝈鸣、蚯蚓出、王瓜生。\n【应季食鲜】推荐：立夏蛋、乌米饭、蚕豆、枇杷。",
+      "storage_tips": "【养生起居】养心为主，午间小憩补神",
+      "cold_storage_warn": "【气候提示】华南入夏，北方春夏交替昼夜温差大"
+    },
+    {
+      "id": "term-08",
+      "name": "小满 (5月20-22日)",
+      "category": "vegetable",
+      "solar_terms": [
+        "小满"
+      ],
+      "peak_months": [
+        5
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】苦菜秀、靡草死、麦秋至。\n【应季食鲜】推荐：苦菜、杨梅、黄瓜、绿豆汤。",
+      "storage_tips": "【养生起居】防湿热痱疹，小满江河渐满防汛",
+      "cold_storage_warn": "【气候提示】华南龙舟水前奏，北方小麦灌浆"
+    },
+    {
+      "id": "term-09",
+      "name": "芒种 (6月5-7日)",
+      "category": "seafood",
+      "solar_terms": [
+        "芒种"
+      ],
+      "peak_months": [
+        6
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】螳螂生、鵙始鸣、反舌无声。\n【应季食鲜】推荐：青梅（煮梅）、荔枝、空心菜、西瓜。",
+      "storage_tips": "【养生起居】防暑祛湿，空调切忌低于26℃直吹",
+      "cold_storage_warn": "【气候提示】长江中下游即将入梅，北方麦收"
+    },
+    {
+      "id": "term-10",
+      "name": "夏至 (6月21-22日)",
+      "category": "fruit",
+      "solar_terms": [
+        "夏至"
+      ],
+      "peak_months": [
+        6
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】鹿角解、蜩始鸣、半夏生。\n【应季食鲜】推荐：凉面（夏至面）、苦瓜、冬瓜荷叶汤。",
+      "storage_tips": "【养生起居】白昼最长，防中暑与夜间贪凉腹泻",
+      "cold_storage_warn": "【气候提示】江南梅雨闷热，华北干热高温"
+    },
+    {
+      "id": "term-11",
+      "name": "小暑 (7月6-8日)",
+      "category": "vegetable",
+      "solar_terms": [
+        "小暑"
+      ],
+      "peak_months": [
+        7
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】温风至、蟋蟀居宇、鹰始挚。\n【应季食鲜】推荐：莲藕、黄鳝、蜜桃、绿豆百合。",
+      "storage_tips": "【养生起居】伏天将至，户外作业避开11:00-15:00",
+      "cold_storage_warn": "【气候提示】江淮出梅迎高温，南方雷暴多发"
+    },
+    {
+      "id": "term-12",
+      "name": "大暑 (7月22-24日)",
+      "category": "seafood",
+      "solar_terms": [
+        "大暑"
+      ],
+      "peak_months": [
+        7
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】腐草为萤、土润溽暑、大雨时行。\n【应季食鲜】推荐：伏羊/老鸭汤、葡萄、翠冠梨、仙草。",
+      "storage_tips": "【养生起居】全年最热时段，警惕热射病与暴雨内涝",
+      "cold_storage_warn": "【气候提示】台风活跃期，注意防风防积水"
+    },
+    {
+      "id": "term-13",
+      "name": "立秋 (8月7-9日)",
+      "category": "fruit",
+      "solar_terms": [
+        "立秋"
+      ],
+      "peak_months": [
+        8
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】凉风至、白露降、寒蝉鸣。\n【应季食鲜】推荐：贴秋膘（适量瘦肉）、秋梨、无花果。",
+      "storage_tips": "【养生起居】秋老虎仍猛，早晚渐凉防感冒",
+      "cold_storage_warn": "【气候提示】昼夜温差拉大，东北率先入秋意"
+    },
+    {
+      "id": "term-14",
+      "name": "处暑 (8月22-24日)",
+      "category": "vegetable",
+      "solar_terms": [
+        "处暑"
+      ],
+      "peak_months": [
+        8
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】鹰乃祭鸟、天地始肃、禾乃登。\n【应季食鲜】推荐：鸭肉、龙眼、莲子、菱角。",
+      "storage_tips": "【养生起居】出伏防秋燥，多喝温水少熬夜",
+      "cold_storage_warn": "【气候提示】北方秋高气爽，华南仍偏热"
+    },
+    {
+      "id": "term-15",
+      "name": "白露 (9月7-9日)",
+      "category": "seafood",
+      "solar_terms": [
+        "白露"
+      ],
+      "peak_months": [
+        9
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】鸿雁来、玄鸟归、群鸟养羞。\n【应季食鲜】推荐：白露茶、桂圆、红薯、石榴。",
+      "storage_tips": "【养生起居】白露身不露，注意脚踝与腹部保暖",
+      "cold_storage_warn": "【气候提示】夜间露水重，高血压人群关注晨起血压"
+    },
+    {
+      "id": "term-16",
+      "name": "秋分 (9月22-24日)",
+      "category": "fruit",
+      "solar_terms": [
+        "秋分"
+      ],
+      "peak_months": [
+        9
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】雷始收声、蛰虫坯户、水始涸。\n【应季食鲜】推荐：大闸蟹（九雌）、柚子、板栗、秋葵。",
+      "storage_tips": "【养生起居】平补润燥，少辛辣防口鼻干燥",
+      "cold_storage_warn": "【气候提示】全国大部分地区进入最佳旅游秋色期"
+    },
+    {
+      "id": "term-17",
+      "name": "寒露 (10月8-9日)",
+      "category": "vegetable",
+      "solar_terms": [
+        "寒露"
+      ],
+      "peak_months": [
+        10
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】鸿雁来宾、雀入大水为蛤、菊有黄华。\n【应季食鲜】推荐：柿子、山楂、大闸蟹（十雄）、芝麻糊。",
+      "storage_tips": "【养生起居】脚部保暖泡脚，防寒邪入侵",
+      "cold_storage_warn": "【气候提示】北方早霜出现，高海拔山区开始降雪"
+    },
+    {
+      "id": "term-18",
+      "name": "霜降 (10月23-24日)",
+      "category": "seafood",
+      "solar_terms": [
+        "霜降"
+      ],
+      "peak_months": [
+        10
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】豺乃祭兽、草木黄落、蛰虫咸俯。\n【应季食鲜】推荐：霜打青菜、柿饼、白萝卜、牛肉。",
+      "storage_tips": "【养生起居】一年中昼夜温差极值期，护胃防老寒腿",
+      "cold_storage_warn": "【气候提示】华北全面入冬准备，南方银杏红叶渐黄"
+    },
+    {
+      "id": "term-19",
+      "name": "立冬 (11月7-8日)",
+      "category": "fruit",
+      "solar_terms": [
+        "立冬"
+      ],
+      "peak_months": [
+        11
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】水始冰、地始冻、雉入大水为蜃。\n【应季食鲜】推荐：饺子、羊肉汤、甘蔗、冬笋。",
+      "storage_tips": "【养生起居】早睡晚起避寒就温，进补勿过腻",
+      "cold_storage_warn": "【气候提示】北方供暖季陆续开启，南方湿冷初现"
+    },
+    {
+      "id": "term-20",
+      "name": "小雪 (11月22-23日)",
+      "category": "vegetable",
+      "solar_terms": [
+        "小雪"
+      ],
+      "peak_months": [
+        11
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】虹藏不见、天气上升地气下降、闭塞而成冬。\n【应季食鲜】推荐：腊肉腌制、黑芝麻、白菜豆腐、橙子。",
+      "storage_tips": "【养生起居】室内暖气干燥注意加湿器（45%-55%）",
+      "cold_storage_warn": "【气候提示】北方降雪增多注意道路暗冰"
+    },
+    {
+      "id": "term-21",
+      "name": "大雪 (12月6-8日)",
+      "category": "seafood",
+      "solar_terms": [
+        "大雪"
+      ],
+      "peak_months": [
+        12
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】鹖鴠不鸣、虎始交、荔挺出。\n【应季食鲜】推荐：羊肉萝卜汤、沙糖桔、冬枣、红薯。",
+      "storage_tips": "【养生起居】防寒潮引发心脑血管波动，外出戴帽围巾",
+      "cold_storage_warn": "【气候提示】强冷空气南下频繁，南方谨防冻雨"
+    },
+    {
+      "id": "term-22",
+      "name": "冬至 (12月21-23日)",
+      "category": "fruit",
+      "solar_terms": [
+        "冬至"
+      ],
+      "peak_months": [
+        12
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】蚯蚓结、麋角解、水泉动。\n【应季食鲜】推荐：北方饺子/南方汤圆、赤豆糯米饭、草莓。",
+      "storage_tips": "【养生起居】数九开始，冬练宜在太阳出来后",
+      "cold_storage_warn": "【气候提示】白昼最短，室内燃气取暖务必留通风缝"
+    },
+    {
+      "id": "term-23",
+      "name": "小寒 (1月5-7日)",
+      "category": "vegetable",
+      "solar_terms": [
+        "小寒"
+      ],
+      "peak_months": [
+        1
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】雁北乡、鹊始巢、雉始雊。\n【应季食鲜】推荐：腊八粥、糯米饭、砂糖橘、牛腩。",
+      "storage_tips": "【养生起居】三九严寒防冻伤，晨起缓起身防体位性低血压",
+      "cold_storage_warn": "【气候提示】全国普遍进入最冷区间，车窗除霜备好防冻液"
+    },
+    {
+      "id": "term-24",
+      "name": "大寒 (1月20-21日)",
+      "category": "seafood",
+      "solar_terms": [
+        "大寒"
+      ],
+      "peak_months": [
+        1
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 2
+      },
+      "picking_tips": "【三候物候】鸡始乳、征鸟厉疾、水泽腹坚。\n【应季食鲜】推荐：年糕、八宝饭、鸡汤、春运干粮。",
+      "storage_tips": "【养生起居】年关岁末防寒防滑，备好常备药迎春节",
+      "cold_storage_warn": "【气候提示】北方滴水成冰，华南阴冷潮湿注意保暖"
+    },
+    {
+      "id": "prod_litchi",
+      "name": "荔枝（桂味/糯米糍/妃子笑）",
+      "category": "fruit",
+      "solar_terms": [
+        "芒种",
+        "夏至"
+      ],
+      "peak_months": [
+        5,
+        6,
+        7
+      ],
+      "region_offset": {
+        "south": 0,
+        "central": 0,
+        "north": 1,
+        "northeast": 1,
+        "plateau": 1
+      },
+      "picking_tips": "选果皮龟裂片平坦舒展、色红带青绿、捏起来饱满微弹且果蒂不发黑发软的。",
+      "storage_tips": "带枝剪下喷少许清水装保鲜袋冷藏（4℃可存4-5天），切忌空腹大量食用防“荔枝病”低血糖。",
+      "cold_storage_warn": "儿童一次不超过5颗，成人不超过15颗。"
+    },
+    {
+      "id": "prod_crab",
+      "name": "大闸蟹（阳澄湖/兴化/固城湖）",
+      "category": "seafood",
+      "solar_terms": [
+        "秋分",
+        "寒露",
+        "霜降"
+      ],
+      "peak_months": [
+        9,
+        10,
+        11
+      ],
+      "region_offset": {
+        "south": 0,
+        "central": 0,
+        "north": 0,
+        "northeast": 0,
+        "plateau": 1
+      },
+      "picking_tips": "俗语“九雌十雄”：农历九月吃母蟹红膏，十月吃公蟹白膏；看青背白肚、金爪黄毛、翻身能迅速翻回、屁股饱满微凸。",
+      "storage_tips": "捆紧放冰箱冷藏室（5℃左右）盖湿毛巾可活2-3天，死蟹体内组胺飙升严禁食用！",
+      "cold_storage_warn": "绝对禁止直接水泡存放（会缺氧淹死）。"
+    },
+    {
+      "id": "prod_cherry",
+      "name": "樱桃/车厘子（美早/桑提娜/拉宾斯）",
+      "category": "fruit",
+      "solar_terms": [
+        "谷雨",
+        "立夏",
+        "小满",
+        "冬至"
+      ],
+      "peak_months": [
+        5,
+        6,
+        12,
+        1
+      ],
+      "region_offset": {
+        "south": -1,
+        "central": 0,
+        "north": 0,
+        "northeast": 1,
+        "plateau": 1
+      },
+      "picking_tips": "果柄翠绿不发黑、果皮紧致有光泽、硬脆不发软；国产美早看果肉厚实度，进口看J级标准。",
+      "storage_tips": "不要提前水洗！垫厨房纸放入密封盒 0-4℃ 冷藏，吃前再用冷水冲洗。",
+      "cold_storage_warn": "沾水后极易发霉腐烂。"
+    }
+  ],
+  "regional_specialties": [
+    {
+      "id": "reg_gan_orange",
+      "name": "赣南脐橙",
+      "category": "plant",
+      "province": "江西",
+      "city": "赣州",
+      "core_origin": "信丰、安远、寻乌、瑞金核心产区",
+      "surrounding_origins": "赣州周边县区",
+      "wholesale_hubs": "赣南果业集散中心",
+      "is_gi_certified": 1,
+      "flavor_profile": "脆嫩化渣、浓甜微酸、果香浓郁",
+      "best_buy_months": [
+        11,
+        12,
+        1
+      ],
+      "anti_fake_tips": "真赣南脐橙11月初才统一开摘，10月上市的几乎都是外地早熟或染色催熟；果皮毛孔细腻不打蜡过厚。"
+    },
+    {
+      "id": "reg_wuchang_rice",
+      "name": "五常大米（稻花香2号）",
+      "category": "plant",
+      "province": "黑龙江",
+      "city": "哈尔滨·五常",
+      "core_origin": "龙凤山、民乐、向阳、安家等核心乡镇",
+      "surrounding_origins": "五常周边县市",
+      "wholesale_hubs": "哈尔滨粮油市场",
+      "is_gi_certified": 1,
+      "flavor_profile": "生米清香、煮熟油亮回甘、剩饭不回生",
+      "best_buy_months": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "anti_fake_tips": "认准包装执行标准 GB/T 19266（并非普通 GB/T 1354）与地理标志鹰标防伪码，低价9.9包邮多为掺混米。"
+    },
+    {
+      "id": "reg_puer_tea",
+      "name": "云南普洱茶（古树/台地）",
+      "category": "plant",
+      "province": "云南",
+      "city": "西双版纳 / 普洱 / 临沧",
+      "core_origin": "勐海布朗山、易武、冰岛、昔归等山头",
+      "surrounding_origins": "滇西南茶区",
+      "wholesale_hubs": "昆明康乐茶城 / 广州芳村",
+      "is_gi_certified": 1,
+      "flavor_profile": "生茶花蜜香回甘强；熟茶醇厚陈香暖胃",
+      "best_buy_months": [
+        4,
+        5,
+        10,
+        11
+      ],
+      "anti_fake_tips": "几百元买不到真正老班章/冰岛单株纯料；日常口粮选大厂规范拼配熟茶或生茶性价比更高。"
+    },
+    {
+      "id": "reg_yanan_apple",
+      "name": "洛川/延安苹果",
+      "category": "fruit",
+      "province": "陕西",
+      "city": "延安·洛川",
+      "core_origin": "渭北黄土高原海拔800-1200米核心果区",
+      "surrounding_origins": "咸阳/运城等周边",
+      "wholesale_hubs": "洛川苹果国际会展集散中心",
+      "is_gi_certified": 1,
+      "flavor_profile": "脆甜多汁、果肉致密、耐储存",
+      "best_buy_months": [
+        10,
+        11,
+        12,
+        1,
+        2
+      ],
+      "anti_fake_tips": "黄土高原昼夜温差大，自然果面多带轻微果锈或条红，并非越红越蜡亮越好。"
+    },
+    {
+      "id": "reg_ningxia_wolfberry",
+      "name": "中宁枸杞",
+      "category": "plant",
+      "province": "宁夏",
+      "city": "中卫·中宁",
+      "core_origin": "中宁县核心碱滩产区",
+      "surrounding_origins": "青海格尔木/新疆精河",
+      "wholesale_hubs": "中宁国际枸杞交易中心",
+      "is_gi_certified": 1,
+      "flavor_profile": "肉厚籽少、甘甜微苦、久泡不沉底率高",
+      "best_buy_months": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "anti_fake_tips": "真中宁枸杞果蒂白色明显、呈暗红偏紫而非鲜艳刺眼大红（鲜艳多为硫熏或染色），抓一把不粘手成团。"
+    }
+  ]
+}

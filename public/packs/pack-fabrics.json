@@ -1,0 +1,540 @@
+{
+  "pack": {
+    "id": "pack-fabrics-v102",
+    "name": "市面常见纺织布料与混纺解码全库",
+    "version": "1.0.2",
+    "author": "Wanxiang Official"
+  },
+  "fabric_fibers": [
+    {
+      "id": "cotton",
+      "standard_name": "棉 (Cotton)",
+      "category": "natural",
+      "trade_aliases": [
+        "纯棉",
+        "精梳棉",
+        "长绒棉",
+        "新疆棉",
+        "匹马棉",
+        "全棉",
+        "水洗棉",
+        "重磅纯棉"
+      ],
+      "craft_variants": [
+        "精梳",
+        "丝光",
+        "磨毛",
+        "双面珠地"
+      ],
+      "scores": {
+        "breathability": 4.6,
+        "wrinkle_resist": 2.0,
+        "pilling_resist": 3.8,
+        "shrink_resist": 2.6,
+        "elasticity": 1.8
+      },
+      "blend_rules": [
+        {
+          "min_pct": 95,
+          "max_pct": 100,
+          "effect": "亲肤吸汗极佳，但易皱缩水，领口长期机洗易松垮"
+        }
+      ],
+      "care_warnings": [
+        "首次冷水反面洗涤防缩水",
+        "避免长时间高温烘干"
+      ],
+      "summary": "最基础亲肤天然纤维，精梳与长绒棉耐穿度显著高于普通普梳棉。"
+    },
+    {
+      "id": "linen",
+      "standard_name": "亚麻/苎麻 (Linen/Ramie)",
+      "category": "natural",
+      "trade_aliases": [
+        "亚麻",
+        "苎麻",
+        "棉麻",
+        "罗布麻",
+        "大麻"
+      ],
+      "craft_variants": [
+        "水洗亚麻",
+        "高支苎麻"
+      ],
+      "scores": {
+        "breathability": 5.0,
+        "wrinkle_resist": 1.4,
+        "pilling_resist": 4.3,
+        "shrink_resist": 3.0,
+        "elasticity": 1.2
+      },
+      "blend_rules": [
+        {
+          "min_pct": 50,
+          "max_pct": 100,
+          "effect": "夏季散热极快不粘身，但折痕明显且初穿略扎肤"
+        }
+      ],
+      "care_warnings": [
+        "切勿用力拧绞",
+        "半干时中温蒸汽熨烫"
+      ],
+      "summary": "夏季顶级透气散热纤维，棉麻混纺可兼顾垂感与抗皱。"
+    },
+    {
+      "id": "silk",
+      "standard_name": "桑蚕丝 (Mulberry Silk)",
+      "category": "natural",
+      "trade_aliases": [
+        "真丝",
+        "桑蚕丝",
+        "柞蚕丝",
+        "重磅真丝",
+        "香云纱",
+        "素绉缎",
+        "双绉",
+        "电力纺"
+      ],
+      "craft_variants": [
+        "19姆米双绉",
+        "30姆米重磅素绉缎"
+      ],
+      "scores": {
+        "breathability": 4.8,
+        "wrinkle_resist": 2.5,
+        "pilling_resist": 3.4,
+        "shrink_resist": 2.5,
+        "elasticity": 2.2
+      },
+      "blend_rules": [
+        {
+          "min_pct": 85,
+          "max_pct": 100,
+          "effect": "蛋白质纤维极亲肤顺滑，但怕碱性洗涤剂和暴晒"
+        }
+      ],
+      "care_warnings": [
+        "严禁使用普通洗衣粉/肥皂/84消毒液",
+        "必须用中性真丝专用洗涤剂冷水轻柔手洗、阴干"
+      ],
+      "summary": "蛋白纤维怕碱怕晒怕摩擦，建议认准姆米数（16姆米以上较耐穿）。"
+    },
+    {
+      "id": "wool",
+      "standard_name": "羊毛 (Wool)",
+      "category": "natural",
+      "trade_aliases": [
+        "美利奴羊毛",
+        "美丽奴",
+        "精纺羊毛",
+        "羊仔毛",
+        "马海毛",
+        "羊驼毛"
+      ],
+      "craft_variants": [
+        "超细美利奴",
+        "防缩丝光羊毛"
+      ],
+      "scores": {
+        "breathability": 4.2,
+        "wrinkle_resist": 4.0,
+        "pilling_resist": 2.7,
+        "shrink_resist": 2.0,
+        "elasticity": 3.8
+      },
+      "blend_rules": [
+        {
+          "min_pct": 70,
+          "max_pct": 100,
+          "effect": "保暖回弹极佳，但普通机洗极易毡化缩水成童装"
+        }
+      ],
+      "care_warnings": [
+        "必须使用羊毛专用中性洗剂",
+        "冷水轻压浸泡、平铺晾干，切忌悬挂与高温烘干"
+      ],
+      "summary": "天然恒温透气，支数越高（超细美利奴）越不易扎肉。"
+    },
+    {
+      "id": "cashmere",
+      "standard_name": "山羊绒 (Cashmere)",
+      "category": "natural",
+      "trade_aliases": [
+        "羊绒",
+        "山羊绒",
+        "开司米",
+        "驼绒",
+        "牦牛绒"
+      ],
+      "craft_variants": [
+        "精纺羊绒",
+        "粗纺羊绒"
+      ],
+      "scores": {
+        "breathability": 4.5,
+        "wrinkle_resist": 3.6,
+        "pilling_resist": 2.2,
+        "shrink_resist": 1.8,
+        "elasticity": 3.5
+      },
+      "blend_rules": [
+        {
+          "min_pct": 80,
+          "max_pct": 100,
+          "effect": "轻盈保暖极软糯，但摩擦部位（腋下/包带处）必然轻微起球"
+        }
+      ],
+      "care_warnings": [
+        "不可连续两天穿着，需挂置静置回弹",
+        "推荐专业干洗或30℃以下手洗平铺"
+      ],
+      "summary": "软黄金纤维，起球是短绒正常物理现象，用羊绒梳轻刷即可。"
+    },
+    {
+      "id": "lyocell",
+      "standard_name": "莱赛尔 (Lyocell)",
+      "category": "regenerated",
+      "trade_aliases": [
+        "天丝",
+        "Tencel",
+        "莱赛尔",
+        "天丝棉",
+        "兰精天丝"
+      ],
+      "craft_variants": [
+        "A100抗原纤化",
+        "LF标准型"
+      ],
+      "scores": {
+        "breathability": 4.7,
+        "wrinkle_resist": 2.8,
+        "pilling_resist": 3.6,
+        "shrink_resist": 3.3,
+        "elasticity": 2.0
+      },
+      "blend_rules": [
+        {
+          "min_pct": 50,
+          "max_pct": 100,
+          "effect": "凉感垂坠顺滑，吸湿优于棉，但湿态强度下降、搓揉易发白起毛"
+        }
+      ],
+      "care_warnings": [
+        "套洗衣袋轻柔机洗，严禁强力拧干与硬毛刷刷洗"
+      ],
+      "summary": "木浆环保再生纤维，俗称“天丝”，夏天床品和衬衫主力。"
+    },
+    {
+      "id": "modal",
+      "standard_name": "莫代尔 (Modal)",
+      "category": "regenerated",
+      "trade_aliases": [
+        "莫代尔",
+        "兰精莫代尔",
+        "微莫代尔"
+      ],
+      "craft_variants": [
+        "高支莫代尔"
+      ],
+      "scores": {
+        "breathability": 4.6,
+        "wrinkle_resist": 3.0,
+        "pilling_resist": 3.1,
+        "shrink_resist": 3.5,
+        "elasticity": 2.8
+      },
+      "blend_rules": [
+        {
+          "min_pct": 45,
+          "max_pct": 95,
+          "effect": "极度柔软贴身，常配5%-8%氨纶用于内衣家居服"
+        }
+      ],
+      "care_warnings": [
+        "避免与拉链、魔术贴混洗钩丝起球"
+      ],
+      "summary": "榉木浆再生纤维，比棉更软更吸汗，越洗越硬概率远低于纯棉。"
+    },
+    {
+      "id": "viscose",
+      "standard_name": "粘胶纤维 (Viscose/Rayon)",
+      "category": "regenerated",
+      "trade_aliases": [
+        "粘纤",
+        "人造棉",
+        "冰丝",
+        "雪纺粘胶",
+        "竹纤维",
+        "竹代尔"
+      ],
+      "craft_variants": [
+        "高湿模量粘胶"
+      ],
+      "scores": {
+        "breathability": 4.4,
+        "wrinkle_resist": 2.1,
+        "pilling_resist": 3.0,
+        "shrink_resist": 2.2,
+        "elasticity": 1.8
+      },
+      "blend_rules": [
+        {
+          "min_pct": 50,
+          "max_pct": 100,
+          "effect": "垂感凉感好且廉价，但下水后发硬易缩水、易撕裂"
+        }
+      ],
+      "care_warnings": [
+        "下水缩水率可达8%以上，切勿热水浸泡或甩干过猛"
+      ],
+      "summary": "注意：电商“冰丝”并无统一国标，多为粘胶纤维或锦纶+氨纶混纺。"
+    },
+    {
+      "id": "cupro",
+      "standard_name": "铜氨纤维 (Cupro)",
+      "category": "regenerated",
+      "trade_aliases": [
+        "铜氨丝",
+        "宾霸",
+        "Bemberg"
+      ],
+      "craft_variants": [
+        "高档西装里布"
+      ],
+      "scores": {
+        "breathability": 4.6,
+        "wrinkle_resist": 2.9,
+        "pilling_resist": 3.5,
+        "shrink_resist": 3.0,
+        "elasticity": 2.0
+      },
+      "blend_rules": [
+        {
+          "min_pct": 50,
+          "max_pct": 100,
+          "effect": "抗静电、滑爽会呼吸，常用作高端大衣/西装里布和连衣裙"
+        }
+      ],
+      "care_warnings": [
+        "避免暴晒和强碱洗剂，建议低温手洗或干洗"
+      ],
+      "summary": "棉籽绒再生纤维，质感极似真丝但更好打理且抗静电。"
+    },
+    {
+      "id": "acetate",
+      "standard_name": "醋酸纤维 (Acetate)",
+      "category": "regenerated",
+      "trade_aliases": [
+        "醋酸",
+        "三醋酸",
+        "醋酸缎",
+        "醋酸面料"
+      ],
+      "craft_variants": [
+        "日本三菱三醋酸"
+      ],
+      "scores": {
+        "breathability": 3.9,
+        "wrinkle_resist": 3.8,
+        "pilling_resist": 4.0,
+        "shrink_resist": 3.9,
+        "elasticity": 2.2
+      },
+      "blend_rules": [
+        {
+          "min_pct": 60,
+          "max_pct": 100,
+          "effect": "拥有真丝光泽与骨感垂坠，却更抗皱耐穿"
+        }
+      ],
+      "care_warnings": [
+        "严禁接触丙酮/洗甲水等有机溶剂（会直接溶解）",
+        "低温反面垫布熨烫"
+      ],
+      "summary": "高端通勤衬衫、半身裙与西装常用面料，三醋酸水洗抗皱表现优于二醋酸。"
+    },
+    {
+      "id": "polyester",
+      "standard_name": "聚酯纤维 (Polyester)",
+      "category": "synthetic",
+      "trade_aliases": [
+        "涤纶",
+        "冰丝涤",
+        "珊瑚绒",
+        "法兰绒",
+        "摇粒绒",
+        "羊羔绒",
+        "仿羊绒",
+        "雪纺",
+        "空气层",
+        "聚酯纤维"
+      ],
+      "craft_variants": [
+        "Coolmax凉感",
+        "异形截面速干"
+      ],
+      "scores": {
+        "breathability": 2.4,
+        "wrinkle_resist": 4.8,
+        "pilling_resist": 4.2,
+        "shrink_resist": 4.9,
+        "elasticity": 2.5
+      },
+      "blend_rules": [
+        {
+          "min_pct": 60,
+          "max_pct": 100,
+          "effect": "挺括免烫极耐穿，但普通平织易闷汗发臭；摇粒绒/羊羔绒多为100%涤纶"
+        }
+      ],
+      "care_warnings": [
+        "远离明火高温熨斗",
+        "易起静电可适量用柔顺剂（速干运动服除外）"
+      ],
+      "summary": "产量最大的化纤，户外速干靠异形截面导湿，日常仿棉仿毛则要注意透气度。"
+    },
+    {
+      "id": "nylon",
+      "standard_name": "锦纶 (Nylon/Polyamide)",
+      "category": "synthetic",
+      "trade_aliases": [
+        "尼龙",
+        "锦纶",
+        "考杜拉",
+        "Cordura",
+        "防晒冰丝",
+        "凉感锦纶",
+        "塔丝隆"
+      ],
+      "craft_variants": [
+        "66高强尼龙",
+        "防撕裂格子"
+      ],
+      "scores": {
+        "breathability": 2.9,
+        "wrinkle_resist": 4.3,
+        "pilling_resist": 4.7,
+        "shrink_resist": 4.7,
+        "elasticity": 3.6
+      },
+      "blend_rules": [
+        {
+          "min_pct": 70,
+          "max_pct": 100,
+          "effect": "耐磨抗撕裂第一名，防晒衣/冲锋衣/瑜伽裤主力，导热凉感优于涤纶"
+        }
+      ],
+      "care_warnings": [
+        "长期高温暴晒会泛黄老化",
+        "避免高热烘干"
+      ],
+      "summary": "强度与耐磨度远超涤纶，高支锦纶配氨纶是高端瑜伽服与凉感防晒衣标配。"
+    },
+    {
+      "id": "acrylic",
+      "standard_name": "腈纶 (Acrylic)",
+      "category": "synthetic",
+      "trade_aliases": [
+        "晴纶",
+        "人造羊毛",
+        "德绒",
+        "发热纤维",
+        "马海毛仿制品"
+      ],
+      "craft_variants": [
+        "异形保暖德绒"
+      ],
+      "scores": {
+        "breathability": 2.7,
+        "wrinkle_resist": 3.9,
+        "pilling_resist": 2.3,
+        "shrink_resist": 4.4,
+        "elasticity": 3.2
+      },
+      "blend_rules": [
+        {
+          "min_pct": 40,
+          "max_pct": 100,
+          "effect": "蓬松保暖像羊毛，但极易起球且易产生静电"
+        }
+      ],
+      "care_warnings": [
+        "套洗衣袋冷水柔洗，避免高温变形"
+      ],
+      "summary": "“德绒”本质是超细异形腈纶混纺粘胶/氨纶，锁温蓄热好但不吸汗。"
+    },
+    {
+      "id": "spandex",
+      "standard_name": "氨纶 (Spandex/Elastane)",
+      "category": "synthetic",
+      "trade_aliases": [
+        "莱卡",
+        "Lycra",
+        "氨纶",
+        "弹性纤维",
+        "聚氨酯弹性纤维"
+      ],
+      "craft_variants": [
+        "高弹莱卡"
+      ],
+      "scores": {
+        "breathability": 2.0,
+        "wrinkle_resist": 4.2,
+        "pilling_resist": 3.8,
+        "shrink_resist": 3.5,
+        "elasticity": 5.0
+      },
+      "blend_rules": [
+        {
+          "min_pct": 2,
+          "max_pct": 8,
+          "effect": "提供舒适回弹防止膝盖/手肘鼓包"
+        },
+        {
+          "min_pct": 15,
+          "max_pct": 35,
+          "effect": "高弹塑形压缩，用于泳衣/瑜伽裤/运动打底"
+        }
+      ],
+      "care_warnings": [
+        "绝对禁止84消毒液漂白（会立刻断丝失去弹性）",
+        "禁止高温烘干"
+      ],
+      "summary": "服装中的“味精”，含量3%-5%即可显著提升舒适度，最怕氯漂与高温。"
+    },
+    {
+      "id": "eptfe",
+      "standard_name": "ePTFE / PU 防水透湿膜",
+      "category": "synthetic",
+      "trade_aliases": [
+        "GORE-TEX",
+        "冲锋衣覆膜",
+        "三合一防水层",
+        "ePTFE"
+      ],
+      "craft_variants": [
+        "三层压胶",
+        "2.5层压胶"
+      ],
+      "scores": {
+        "breathability": 3.5,
+        "wrinkle_resist": 4.2,
+        "pilling_resist": 4.8,
+        "shrink_resist": 4.9,
+        "elasticity": 1.8
+      },
+      "blend_rules": [
+        {
+          "min_pct": 10,
+          "max_pct": 40,
+          "effect": "外层耐磨尼龙+中层微孔防水膜，防风暴雨同时排出水蒸气"
+        }
+      ],
+      "care_warnings": [
+        "严禁使用柔顺剂（会堵塞微孔彻底失去透气性）",
+        "严禁干洗、不可强力拧绞，用专用冲锋衣洗液机洗后低温激活DWR防泼水"
+      ],
+      "summary": "冲锋衣核心功能层，不能当普通外套加柔顺剂洗，否则防水透气膜报废。"
+    }
+  ]
+}

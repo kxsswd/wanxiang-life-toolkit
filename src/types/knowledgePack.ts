@@ -28,6 +28,15 @@ export interface KnowledgePackPayload {
     effective_date: string;
     notes?: string | null;
   }>;
+  market_quotes_cache?: Array<{
+    category: string;
+    symbol: string;
+    name: string;
+    price: number;
+    unit: string;
+    change_pct: number;
+    updated_at: string;
+  }>;
   fabric_fibers?: Array<{
     id: string;
     standard_name: string;
@@ -43,7 +52,7 @@ export interface KnowledgePackPayload {
     id: string;
     name: string;
     aliases: string[];
-    domain: "skincare" | "supplement" | "food_additive" | "household_cleaning";
+    domain: "skincare" | "supplement" | "food_additive" | "household_cleaning" | "pharma_otc";
     unit: string;
     effective_min?: number | null;
     optimal_range: string;
@@ -87,7 +96,7 @@ export interface KnowledgePackPayload {
   survival_guides?: Array<{
     id: string;
     title: string;
-    scenario: "home_emergency" | "first_aid" | "outdoor" | "driving";
+    scenario: "home_emergency" | "first_aid" | "outdoor" | "driving" | "earthquake" | "wilderness";
     symptom_keywords: string[];
     golden_window?: string | null;
     redlines: string[];

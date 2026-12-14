@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS electricity_tariffs (
 
 CREATE TABLE IF NOT EXISTS market_quotes_cache (
   symbol          TEXT PRIMARY KEY,
-  category        TEXT NOT NULL CHECK (category IN ('gold', 'copper', 'oil', 'crypto')),
+  category        TEXT NOT NULL CHECK (category IN ('gold', 'copper', 'metal', 'oil', 'crypto')),
   display_name    TEXT NOT NULL,
   price           REAL NOT NULL,
   unit            TEXT NOT NULL,
@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS chemical_ingredients (
   id                TEXT PRIMARY KEY,
   name              TEXT NOT NULL,
   aliases           TEXT NOT NULL,
-  domain            TEXT NOT NULL CHECK (domain IN ('skincare', 'supplement', 'food_additive', 'household_cleaning')),
+  domain            TEXT NOT NULL CHECK (domain IN ('skincare', 'supplement', 'food_additive', 'household_cleaning', 'pharma_otc')),
   unit              TEXT NOT NULL,
   effective_min     REAL,
   optimal_range     TEXT NOT NULL,
@@ -123,7 +123,7 @@ CREATE INDEX IF NOT EXISTS idx_regional_province_city ON regional_specialties(pr
 CREATE TABLE IF NOT EXISTS survival_guides (
   id                  TEXT PRIMARY KEY,
   title               TEXT NOT NULL,
-  scenario            TEXT NOT NULL CHECK (scenario IN ('home_emergency', 'first_aid', 'outdoor', 'driving')),
+  scenario            TEXT NOT NULL CHECK (scenario IN ('home_emergency', 'first_aid', 'outdoor', 'driving', 'earthquake', 'wilderness')),
   symptom_keywords    TEXT NOT NULL,
   golden_window       TEXT,
   redlines_json       TEXT NOT NULL,

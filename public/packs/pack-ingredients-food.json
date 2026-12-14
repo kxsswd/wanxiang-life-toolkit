@@ -1,0 +1,235 @@
+{
+  "pack": {
+    "id": "pack-ingredients-food-v102",
+    "name": "食品成分与GB2760高频添加剂红线库",
+    "version": "1.0.2",
+    "author": "Wanxiang Official"
+  },
+  "chemical_ingredients": [
+    {
+      "id": "food_e202",
+      "name": "山梨酸钾 (E202)",
+      "aliases": [
+        "山梨酸",
+        "INS202",
+        "E202"
+      ],
+      "domain": "food_additive",
+      "unit": "g/kg",
+      "effective_min": 0.2,
+      "optimal_range": "0.5 - 1.5 g/kg",
+      "safe_upper_limit": 2.0,
+      "dose_effects": [
+        {
+          "dose": "≤1.0g/kg",
+          "effect": "安全广谱抑霉菌，代谢产物为CO2与水"
+        }
+      ],
+      "overdose_risks": "极高剂量可能轻微刺激胃黏膜；整体属安全性最高防腐剂之一。"
+    },
+    {
+      "id": "food_e211",
+      "name": "苯甲酸钠 (E211)",
+      "aliases": [
+        "苯甲酸",
+        "E211",
+        "INS211"
+      ],
+      "domain": "food_additive",
+      "unit": "g/kg",
+      "effective_min": 0.2,
+      "optimal_range": "0.2 - 1.0 g/kg",
+      "safe_upper_limit": 1.0,
+      "dose_effects": [
+        {
+          "dose": "≤1.0g/kg",
+          "effect": "酸性饮料/酱油常用防腐剂"
+        }
+      ],
+      "overdose_risks": "需经肝脏甘氨酸结合代谢；与高剂量维生素C长期共存在高温光照下微量生成苯风险，儿童零食尽量选山梨酸钾替代品。"
+    },
+    {
+      "id": "food_e250",
+      "name": "亚硝酸钠 (E250)",
+      "aliases": [
+        "护色剂",
+        "亚硝酸盐",
+        "E250"
+      ],
+      "domain": "food_additive",
+      "unit": "mg/kg",
+      "effective_min": 10,
+      "optimal_range": "残留量 ≤ 30 mg/kg",
+      "safe_upper_limit": 30,
+      "dose_effects": [
+        {
+          "dose": "合规残留",
+          "effect": "火腿/腊肉护色并抑制致命肉毒杆菌"
+        }
+      ],
+      "overdose_risks": "过量摄入导致高铁血红蛋白血症缺氧；高温油煎易生成亚硝胺致癌物，不宜高频大量食用加工红肉。"
+    },
+    {
+      "id": "food_e300",
+      "name": "抗坏血酸/维生素C (E300)",
+      "aliases": [
+        "VC",
+        "E300",
+        "异抗坏血酸钠",
+        "E316"
+      ],
+      "domain": "food_additive",
+      "unit": "mg/天",
+      "effective_min": 100,
+      "optimal_range": "100 - 1000 mg/天",
+      "safe_upper_limit": 2000,
+      "dose_effects": [
+        {
+          "dose": "日常剂量",
+          "effect": "食品抗氧化防褐变，促进铁吸收"
+        }
+      ],
+      "overdose_risks": "长期每日超2000mg可能引起腹泻、增加草酸钙肾结石风险。"
+    },
+    {
+      "id": "food_e621",
+      "name": "谷氨酸钠 (E621)",
+      "aliases": [
+        "味精",
+        "MSG",
+        "L-谷氨酸钠",
+        "E621"
+      ],
+      "domain": "food_additive",
+      "unit": "g/天",
+      "effective_min": 0.5,
+      "optimal_range": "1 - 4 g/天",
+      "safe_upper_limit": 6.0,
+      "dose_effects": [
+        {
+          "dose": "正常烹饪",
+          "effect": "天然氨基酸钠盐，比食盐含钠量低约2/3"
+        }
+      ],
+      "overdose_risks": "正常食用安全，主要注意隐形钠摄入，高血压人群需与食盐合并控量。"
+    },
+    {
+      "id": "food_e950",
+      "name": "安赛蜜 (E950)",
+      "aliases": [
+        "乙酰磺胺酸钾",
+        "E950",
+        "ACK"
+      ],
+      "domain": "food_additive",
+      "unit": "g/kg",
+      "effective_min": 0.05,
+      "optimal_range": "0.1 - 0.3 g/kg",
+      "safe_upper_limit": 0.3,
+      "dose_effects": [
+        {
+          "dose": "无糖饮料常见",
+          "effect": "零热量高倍甜味剂，耐高温不参与代谢"
+        }
+      ],
+      "overdose_risks": "甜度高但后味略苦，常与阿斯巴甜/三氯蔗糖复配；正常饮用安全，但长期过度依赖代糖可能影响肠道菌群敏感度。"
+    },
+    {
+      "id": "food_e951",
+      "name": "阿斯巴甜 (E951)",
+      "aliases": [
+        "天冬酰苯丙氨酸甲酯",
+        "E951"
+      ],
+      "domain": "food_additive",
+      "unit": "mg/kg体重",
+      "effective_min": 1,
+      "optimal_range": "< 40 mg/kg体重/天",
+      "safe_upper_limit": 40,
+      "dose_effects": [
+        {
+          "dose": "合规使用",
+          "effect": "零卡甜味剂，不耐高温煮沸"
+        }
+      ],
+      "overdose_risks": "【绝对红线】苯丙酮尿症(PKU)患者严禁食用（含苯丙氨酸）！"
+    },
+    {
+      "id": "food_e955",
+      "name": "三氯蔗糖 (E955)",
+      "aliases": [
+        "蔗糖素",
+        "E955"
+      ],
+      "domain": "food_additive",
+      "unit": "mg/kg体重",
+      "effective_min": 0.5,
+      "optimal_range": "< 15 mg/kg体重/天",
+      "safe_upper_limit": 15,
+      "dose_effects": [
+        {
+          "dose": "合规使用",
+          "effect": "甜味最接近蔗糖的无热量甜味剂"
+        }
+      ],
+      "overdose_risks": "避免与油类一起超过120℃高温烘焙（可能产生微量氯丙醇）。"
+    },
+    {
+      "id": "food_trans_fat",
+      "name": "氢化植物油 / 植脂末",
+      "aliases": [
+        "精炼植物油",
+        "氢化棕榈油",
+        "代可可脂",
+        "人造奶油",
+        "奶精",
+        "起酥油"
+      ],
+      "domain": "food_additive",
+      "unit": "g/天",
+      "effective_min": 0,
+      "optimal_range": "越少越好（反式脂肪 < 2g/天）",
+      "safe_upper_limit": 2.0,
+      "dose_effects": [
+        {
+          "dose": "非必须",
+          "effect": "增加酥脆感与奶香，延长货架期"
+        }
+      ],
+      "overdose_risks": "反式脂肪酸显著升高低密度脂蛋白(LDL)并降低HDL，直接增加心血管疾病风险；配料表排前三位建议慎选。"
+    },
+    {
+      "id": "food_hfcs",
+      "name": "果葡糖浆 / 隐藏添加糖",
+      "aliases": [
+        "高果糖玉米糖浆",
+        "结晶果糖",
+        "麦芽糊精",
+        "聚葡萄糖浆",
+        "海藻糖"
+      ],
+      "domain": "food_additive",
+      "unit": "g/天",
+      "effective_min": 0,
+      "optimal_range": "每日游离糖 ≤ 25 g",
+      "safe_upper_limit": 50,
+      "dose_effects": [
+        {
+          "dose": "低量",
+          "effect": "供能甜味剂"
+        }
+      ],
+      "overdose_risks": "果糖主要在肝脏代谢，过量极易诱发非酒精性脂肪肝、高尿酸/痛风发作与胰岛素抵抗。"
+    }
+  ],
+  "chemical_incompatibilities": [
+    {
+      "id": "incomp_ben_vc",
+      "ingredient_a_id": "food_e211",
+      "ingredient_b_id": "food_e300",
+      "severity": "caution",
+      "reaction_summary": "苯甲酸钠与高浓度维生素C在酸性+高温强光长期存放条件下存在微量生成苯的可能。",
+      "emergency_action": "购买酸性饮料优先选无防腐剂或山梨酸钾(E202)款，避免在车内暴晒后饮用。"
+    }
+  ]
+}

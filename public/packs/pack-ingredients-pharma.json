@@ -1,0 +1,170 @@
+{
+  "pack": {
+    "id": "pack-ingredients-pharma-v102",
+    "name": "常见OTC药品成分、安全上限与联用禁忌库",
+    "version": "1.0.2",
+    "author": "Wanxiang Official"
+  },
+  "chemical_ingredients": [
+    {
+      "id": "pharma_apap",
+      "name": "对乙酰氨基酚 (扑热息痛)",
+      "aliases": [
+        "扑热息痛",
+        "乙酰氨基酚",
+        "Paracetamol",
+        "Acetaminophen",
+        "泰诺林",
+        "999感冒灵核心成分",
+        "白加黑核心成分"
+      ],
+      "domain": "pharma_otc",
+      "unit": "mg/天",
+      "effective_min": 325,
+      "optimal_range": "单次 325-650 mg；每日总计 ≤ 2000 mg",
+      "safe_upper_limit": 4000,
+      "dose_effects": [
+        {
+          "dose": "500mg",
+          "effect": "退热镇痛（不伤胃，儿童/孕妇相对首选）"
+        }
+      ],
+      "overdose_risks": "【致命肝损伤红线】多种复方感冒药（999/氨酚黄那敏/感康/快克/泰诺）均含此成分！叠加吃极易超4000mg引发急性肝衰竭！服药前后严禁饮酒。"
+    },
+    {
+      "id": "pharma_ibuprofen",
+      "name": "布洛芬",
+      "aliases": [
+        "芬必得",
+        "美林",
+        "Ibuprofen"
+      ],
+      "domain": "pharma_otc",
+      "unit": "mg/天",
+      "effective_min": 200,
+      "optimal_range": "单次 200-400 mg；每日 ≤ 1200 mg",
+      "safe_upper_limit": 2400,
+      "dose_effects": [
+        {
+          "dose": "300-400mg",
+          "effect": "强效抗炎、退热、止痛（痛经/牙痛/关节痛）"
+        }
+      ],
+      "overdose_risks": "胃溃疡、肾功能不全、严重脱水及妊娠晚期禁用；禁止与阿司匹林或双氯芬酸等其他NSAIDs同时叠加服用。"
+    },
+    {
+      "id": "pharma_chlorpheniramine",
+      "name": "马来酸氯苯那敏 (扑尔敏)",
+      "aliases": [
+        "扑尔敏",
+        "氯苯那敏",
+        "第一代抗组胺药"
+      ],
+      "domain": "pharma_otc",
+      "unit": "mg/天",
+      "effective_min": 2,
+      "optimal_range": "单次 4 mg；每日 ≤ 24 mg",
+      "safe_upper_limit": 24,
+      "dose_effects": [
+        {
+          "dose": "4mg",
+          "effect": "缓解打喷嚏、流清涕、皮肤瘙痒"
+        }
+      ],
+      "overdose_risks": "显著嗜睡、反应迟钝！服用含氯苯那敏的感冒药（如氨酚黄那敏、维C银翘片、感康）期间绝对禁止开车、高空作业或操作机械。"
+    },
+    {
+      "id": "pharma_dextromethorphan",
+      "name": "右美沙芬",
+      "aliases": [
+        "氢溴酸右美沙芬",
+        "中枢镇咳药"
+      ],
+      "domain": "pharma_otc",
+      "unit": "mg/天",
+      "effective_min": 15,
+      "optimal_range": "单次 15-30 mg；每日 ≤ 120 mg",
+      "safe_upper_limit": 120,
+      "dose_effects": [
+        {
+          "dose": "15-30mg",
+          "effect": "抑制无痰干咳"
+        }
+      ],
+      "overdose_risks": "痰多湿咳患者慎用（抑制排痰）；严禁与单胺氧化酶抑制剂(MAOI)或5-羟色胺类抗抑郁药联用，超量有成瘾与神经毒性风险。"
+    },
+    {
+      "id": "pharma_cephalosporin",
+      "name": "头孢类抗生素 (通用警示)",
+      "aliases": [
+        "头孢克肟",
+        "头孢拉定",
+        "头孢呋辛",
+        "头孢丙烯",
+        "头孢曲松"
+      ],
+      "domain": "pharma_otc",
+      "unit": "mg/天",
+      "effective_min": 200,
+      "optimal_range": "严格遵医嘱足疗程按次服用",
+      "safe_upper_limit": 2000,
+      "dose_effects": [
+        {
+          "dose": "遵医嘱",
+          "effect": "仅对细菌感染有效，对普通病毒性感冒无效"
+        }
+      ],
+      "overdose_risks": "【致命红线】部分头孢（尤其头孢哌酮/头孢曲松/头孢美唑等）与酒精相遇会引发“双硫仑样反应”（剧烈呕吐、休克甚至死亡）！停药后至少7天内严禁一切含酒精食物或药物（含藿香正气水、酒心巧克力）。"
+    },
+    {
+      "id": "pharma_alcohol_med",
+      "name": "含酒精制剂 / 饮酒",
+      "aliases": [
+        "乙醇",
+        "藿香正气水",
+        "十滴水",
+        "酒",
+        "啤酒",
+        "白酒"
+      ],
+      "domain": "pharma_otc",
+      "unit": "ml",
+      "effective_min": 0,
+      "optimal_range": "服药期间 0 ml",
+      "safe_upper_limit": 0,
+      "dose_effects": [
+        {
+          "dose": "0",
+          "effect": "避免与一切解热镇痛、头孢、镇静安眠药冲突"
+        }
+      ],
+      "overdose_risks": "与头孢/甲硝唑产生双硫仑休克；与对乙酰氨基酚加重急性肝坏死；与安眠药/氯苯那敏叠加呼吸抑制。"
+    }
+  ],
+  "chemical_incompatibilities": [
+    {
+      "id": "incomp_ceph_alc",
+      "ingredient_a_id": "pharma_cephalosporin",
+      "ingredient_b_id": "pharma_alcohol_med",
+      "severity": "fatal",
+      "reaction_summary": "双硫仑样反应！乙醛在体内蓄积，引起面部潮红、心跳剧烈、呼吸困难、血压骤降甚至休克死亡。",
+      "emergency_action": "立即平卧保暖、保持呼吸道通畅并拨打 120 急救，向医生说明所服头孢名称与饮酒/藿香正气水时间。"
+    },
+    {
+      "id": "incomp_apap_alc",
+      "ingredient_a_id": "pharma_apap",
+      "ingredient_b_id": "pharma_alcohol_med",
+      "severity": "fatal",
+      "reaction_summary": "酒精诱导肝药酶加速产生剧毒代谢物 NAPQI，极大增加急性肝衰竭风险。",
+      "emergency_action": "立即停止饮酒与服药，出现右上腹痛、黄疸或持续恶心立刻就医检查肝功能。"
+    },
+    {
+      "id": "incomp_apap_ibu",
+      "ingredient_a_id": "pharma_apap",
+      "ingredient_b_id": "pharma_ibuprofen",
+      "severity": "caution",
+      "reaction_summary": "常规退烧不建议同时混吃或无间隔盲目叠加，增加肝肾负担；仅在医生指导下高热难退时错峰交替。",
+      "emergency_action": "仔细核对复方感冒药说明书是否已含对乙酰氨基酚，避免同成分重复累加。"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "pack": {
+    "id": "pack-ingredients-home-v102",
+    "name": "居家日化清洁消毒与护肤成分库",
+    "version": "1.0.2",
+    "author": "Wanxiang Official"
+  },
+  "chemical_ingredients": [
+    {
+      "id": "home_naocl",
+      "name": "次氯酸钠 (84消毒液)",
+      "aliases": [
+        "84消毒液",
+        "漂白水",
+        "含氯消毒剂",
+        "NaClO"
+      ],
+      "domain": "household_cleaning",
+      "unit": "%",
+      "effective_min": 0.025,
+      "optimal_range": "物体表面 0.05% (1:99稀释)",
+      "safe_upper_limit": 0.5,
+      "dose_effects": [
+        {
+          "dose": "250-500mg/L",
+          "effect": "广谱强效杀灭细菌、病毒、真菌"
+        }
+      ],
+      "overdose_risks": "腐蚀金属与真丝羊毛氨纶；严禁与洁厕灵、白醋、草酸或酒精混用，否则剧毒氯气瞬间中毒。"
+    },
+    {
+      "id": "home_hcl",
+      "name": "盐酸/强酸洁厕剂",
+      "aliases": [
+        "洁厕灵",
+        "草酸",
+        "强酸除垢剂",
+        "稀盐酸"
+      ],
+      "domain": "household_cleaning",
+      "unit": "%",
+      "effective_min": 3,
+      "optimal_range": "5% - 10% 专用去尿垢",
+      "safe_upper_limit": 15,
+      "dose_effects": [
+        {
+          "dose": "原液刷马桶",
+          "effect": "快速溶解水垢、铁锈与尿碱"
+        }
+      ],
+      "overdose_risks": "腐蚀大理石/水磨石/不锈钢表面！严禁与84消毒液混用。"
+    },
+    {
+      "id": "home_quat",
+      "name": "季铵盐类消毒剂",
+      "aliases": [
+        "苯扎氯铵",
+        "滴露衣物除菌液部分型号",
+        "双链季铵盐"
+      ],
+      "domain": "household_cleaning",
+      "unit": "%",
+      "effective_min": 0.05,
+      "optimal_range": "0.1% - 0.2% 衣物/桌面消毒",
+      "safe_upper_limit": 0.5,
+      "dose_effects": [
+        {
+          "dose": "稀释浸泡",
+          "effect": "温和无刺激气味，不漂白衣物"
+        }
+      ],
+      "overdose_risks": "不可与普通阴离子洗衣液/肥皂同时倒入混合（正负电荷中和失效），需漂洗时或分开投放。"
+    },
+    {
+      "id": "home_niacinamide",
+      "name": "烟酰胺 (维生素B3)",
+      "aliases": [
+        "Niacinamide",
+        "烟酰胺",
+        "VB3"
+      ],
+      "domain": "skincare",
+      "unit": "%",
+      "effective_min": 2,
+      "optimal_range": "2% - 5% 美白修护",
+      "safe_upper_limit": 10,
+      "dose_effects": [
+        {
+          "dose": "2%-5%",
+          "effect": "控油、修护屏障、抑制黑色素转运"
+        }
+      ],
+      "overdose_risks": "超过5%-10%易因烟酸残留引发刺痛潮红、甚至部分人群汗毛加重。"
+    },
+    {
+      "id": "home_retinol",
+      "name": "视黄醇 (维A醇)",
+      "aliases": [
+        "Retinol",
+        "A醇",
+        "维A醇"
+      ],
+      "domain": "skincare",
+      "unit": "%",
+      "effective_min": 0.05,
+      "optimal_range": "新手 0.1% / 进阶 0.3% - 0.5%",
+      "safe_upper_limit": 1.0,
+      "dose_effects": [
+        {
+          "dose": "夜间建立耐受",
+          "effect": "抗老促胶原、改善粗糙闭口"
+        }
+      ],
+      "overdose_risks": "孕期/备孕期绝对禁用！白天必须严格防晒；避免与高浓度果酸/水杨酸同时叠涂导致烂脸脱皮。"
+    },
+    {
+      "id": "home_salicylic",
+      "name": "水杨酸 (BHA)",
+      "aliases": [
+        "Salicylic Acid",
+        "BHA",
+        "水杨酸"
+      ],
+      "domain": "skincare",
+      "unit": "%",
+      "effective_min": 0.5,
+      "optimal_range": "0.5% - 2.0% 疏通黑头闭口",
+      "safe_upper_limit": 2.0,
+      "dose_effects": [
+        {
+          "dose": "1%-2%",
+          "effect": "脂溶性深入毛孔溶解油脂角栓"
+        }
+      ],
+      "overdose_risks": "对阿司匹林过敏者禁用；大面积高浓度频繁使用会破坏皮肤屏障；严禁与A醇同晚叠用。"
+    }
+  ],
+  "chemical_incompatibilities": [
+    {
+      "id": "incomp_84_hcl",
+      "ingredient_a_id": "home_naocl",
+      "ingredient_b_id": "home_hcl",
+      "severity": "fatal",
+      "reaction_summary": "剧毒警告！次氯酸钠与强酸反应瞬间释放大量黄绿色氯气，吸入灼伤肺泡致肺水肿窒息。",
+      "emergency_action": "立刻屏息撤离卫生间并打开门窗与排风扇，勿在密闭空间停留；出现剧咳胸痛立刻拨打120。"
+    },
+    {
+      "id": "incomp_ret_bha",
+      "ingredient_a_id": "home_retinol",
+      "ingredient_b_id": "home_salicylic",
+      "severity": "danger",
+      "reaction_summary": "高浓度A醇与水杨酸叠涂引发严重角质层剥脱、红斑刺痛与屏障受损。",
+      "emergency_action": "立即用清水洗净后涂抹纯神经酰胺保湿霜，停用所有功效类产品至少2周。"
+    }
+  ]
+}

@@ -4,180 +4,136 @@ import { AdaptiveCard, AdaptiveButton } from "@/components/adaptive/AdaptiveGlas
 export interface SurvivalGuide {
   id: string;
   title: string;
-  scenario: "home_emergency" | "first_aid" | "outdoor" | "driving";
+  scenario: string;
   symptom_keywords: string[];
-  golden_window?: string | null;
+  golden_window: string | null;
   redlines: string[];
   steps: Array<{ step: number; title: string; detail: string }>;
-  kit_checklist?: string[] | null;
+  kit_checklist: string[];
 }
 
 export interface ToolManual {
   id: string;
   tool_name: string;
-  category: "electrical" | "hardware" | "measurement" | "knot" | "automotive";
+  category: string;
   symptom_keywords: string[];
   ppe_checklist: string[];
   safety_redlines: string[];
   steps: Array<{ step: number; title: string; detail: string }>;
-  spec_table?: Array<{ item: string; spec: string }> | null;
+  spec_table: Array<{ item: string; spec: string }>;
 }
 
-export function SurvivalToolDeck({ guides, manuals }: { guides: SurvivalGuide[]; manuals: ToolManual[] }) {
-  const [query, setQuery] = useState("");
-  const [mode, setMode] = useState<"survival" | "tool">("survival");
-  const [checkedPpe, setCheckedPpe] = useState<Record<string, boolean>>({});
-  const [checkedKit, setCheckedKit] = useState<Record<string, boolean>>({});
+const SCENARIO_LABELS: Record<string, string> = {
+  all: "全部场景",
+  driving: "行车驾驶",
+  home_emergency: "居家室内",
+  earthquake: "地震避险",
+  wilderness: "户外野外",
+  first_aid: "院前急救",
+};
 
-  const q = query.trim().toLowerCase();
+export const SurvivalToolDeck: React.FC<{
+  guides: SurvivalGuide[];
+  manuals: ToolManual[];
+}> = ({ guides, manuals }) => {
+  const [scenario, setScenario] = useState<string>("all");
+  const [tab, setTab] = useState<"survival" | "tools">("survival");
+  const [confirmedPpe, setConfirmedPpe] = useState<Record<string, boolean>>({});
+
   const visibleGuides = useMemo(
-    () => (!q ? guides : guides.filter((g) => g.title.toLowerCase().includes(q) || g.symptom_keywords.some((k) => k.toLowerCase().includes(q)))),
-    [guides, q]
-  );
-  const visibleManuals = useMemo(
-    () => (!q ? manuals : manuals.filter((m) => m.tool_name.toLowerCase().includes(q) || m.symptom_keywords.some((k) => k.toLowerCase().includes(q)))),
-    [manuals, q]
+    () => guides.filter((g) => scenario === "all" || g.scenario === scenario),
+    [guides, scenario]
   );
 
   return (
-    <div className="flex flex-col gap-5">
-      <AdaptiveCard className="flex flex-col gap-3 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex gap-2">
-            <AdaptiveButton material={mode === "survival" ? "tinted" : "clear"} className="px-3.5 py-1.5 text-xs" onClick={() => setMode("survival")}>
-              应急与生存急救（{visibleGuides.length}）
-            </AdaptiveButton>
-            <AdaptiveButton material={mode === "tool" ? "tinted" : "clear"} className="px-3.5 py-1.5 text-xs" onClick={() => setMode("tool")}>
-              工具实操手册（{visibleManuals.length}）
-            </AdaptiveButton>
-          </div>
-          <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-            100% 离线可用
-          </span>
-        </div>
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="输入突发状况或工具名反向搜索，如：油锅起火、跳闸、测电压、万用表..."
-          className="w-full rounded-2xl border border-black/15 bg-black/[0.03] px-4 py-2 text-sm outline-none focus:border-sky-500 dark:border-white/15 dark:bg-white/[0.05]"
-        />
-      </AdaptiveCard>
+    <div className="space-y-4">
+      <div className="rounded-2xl bg-rose-600/25 border border-rose-400/50 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-rose-100">
+        <span className="font-semibold">紧急救援生命热线：急救 120 · 火警 119 · 报警 110 · 交警 122 · 高速救援 12122</span>
+        <span>离线手册仅供现场自救参考</span>
+      </div>
 
-      {mode === "survival" && (
-        <div className="flex flex-col gap-4">
-          {visibleGuides.map((guide) => (
-            <AdaptiveCard key={guide.id} className="flex flex-col gap-4 p-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <AdaptiveButton onClick={() => setTab("survival")} className={tab === "survival" ? "bg-sky-500/40 border-sky-300/60" : ""}>
+          多场景应急生存 ({guides.length})
+        </AdaptiveButton>
+        <AdaptiveButton onClick={() => setTab("tools")} className={tab === "tools" ? "bg-sky-500/40 border-sky-300/60" : ""}>
+          五金/电工工具安全 ({manuals.length})
+        </AdaptiveButton>
+      </div>
+
+      {tab === "survival" ? (
+        <div className="space-y-3">
+          <div className="flex flex-wrap gap-2">
+            {Object.entries(SCENARIO_LABELS).map(([k, label]) => (
+              <AdaptiveButton
+                key={k}
+                onClick={() => setScenario(k)}
+                className={scenario === k ? "bg-emerald-500/35 border-emerald-300/60" : ""}
+              >
+                {label}
+              </AdaptiveButton>
+            ))}
+          </div>
+          {visibleGuides.map((g) => (
+            <AdaptiveCard key={g.id} className="p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-base font-semibold">{guide.title}</h3>
-                {guide.golden_window && (
-                  <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-medium text-amber-700 dark:text-amber-300">
-                    黄金窗口：{guide.golden_window}
-                  </span>
-                )}
+                <h3 className="text-base font-bold text-white">{g.title}</h3>
+                <span className="text-xs px-2.5 py-1 rounded-full bg-white/10 text-sky-200">
+                  {SCENARIO_LABELS[g.scenario] ?? g.scenario}
+                </span>
               </div>
-              <div role="alert" className="rounded-2xl border border-red-500/60 bg-red-500/15 p-3.5 text-xs text-red-700 dark:text-red-300">
-                <div className="font-semibold">绝对禁止操作（红线禁区）</div>
-                <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                  {guide.redlines.map((line, i) => (<li key={i}>{line}</li>))}
-                </ul>
-              </div>
-              <ol className="flex flex-col gap-2.5">
-                {guide.steps.map((s) => (
-                  <li key={s.step} className="flex gap-3 rounded-2xl bg-black/[0.03] p-3 text-xs dark:bg-white/[0.04]">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-sky-600 font-mono text-xs font-semibold text-white">{s.step}</span>
-                    <div>
-                      <div className="font-semibold">{s.title}</div>
-                      <p className="mt-0.5 leading-relaxed opacity-85">{s.detail}</p>
-                    </div>
-                  </li>
+              {g.golden_window && (
+                <div className="text-xs text-amber-200 font-medium">⏱ 黄金处置窗口：{g.golden_window}</div>
+              )}
+              <div className="rounded-xl bg-rose-500/20 border border-rose-400/40 p-3 space-y-1 text-xs text-rose-100">
+                <div className="font-semibold">⛔ 致命操作红线：</div>
+                {g.redlines.map((r, i) => (
+                  <div key={i}>• {r}</div>
                 ))}
-              </ol>
-              {guide.kit_checklist && guide.kit_checklist.length > 0 && (
-                <div className="flex flex-wrap items-center gap-3 border-t border-black/10 pt-3 text-xs dark:border-white/10">
-                  <span className="font-medium opacity-70">家庭常备物资核对：</span>
-                  {guide.kit_checklist.map((item) => {
-                    const key = `${guide.id}-${item}`;
-                    return (
-                      <label key={key} className="flex cursor-pointer items-center gap-1.5">
-                        <input type="checkbox" checked={Boolean(checkedKit[key])} onChange={(e) => setCheckedKit((prev) => ({ ...prev, [key]: e.target.checked }))} className="accent-sky-500" />
-                        <span className={checkedKit[key] ? "line-through opacity-55" : ""}>{item}</span>
-                      </label>
-                    );
-                  })}
-                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                {g.steps.map((s) => (
+                  <div key={s.step} className="rounded-xl bg-white/5 border border-white/10 p-3 space-y-1">
+                    <div className="font-semibold text-sky-200">步骤 {s.step}：{s.title}</div>
+                    <div className="text-slate-200 leading-relaxed">{s.detail}</div>
+                  </div>
+                ))}
+              </div>
+              {g.kit_checklist && g.kit_checklist.length > 0 && (
+                <div className="text-xs text-slate-300">建议常备物资：{g.kit_checklist.join(" / ")}</div>
               )}
             </AdaptiveCard>
           ))}
         </div>
-      )}
-
-      {mode === "tool" && (
-        <div className="flex flex-col gap-4">
-          {visibleManuals.map((manual) => {
-            const ppeConfirmed = manual.ppe_checklist.every((_, idx) => checkedPpe[`${manual.id}-ppe-${idx}`]);
+      ) : (
+        <div className="space-y-3">
+          {manuals.map((m) => {
+            const ok = Boolean(confirmedPpe[m.id]);
             return (
-              <AdaptiveCard key={manual.id} className="flex flex-col gap-4 p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-base font-semibold">{manual.tool_name}</h3>
-                  <div className="flex flex-wrap gap-1">
-                    {manual.symptom_keywords.map((kw) => (
-                      <span key={kw} className="rounded-full bg-black/5 px-2 py-0.5 text-[11px] opacity-75 dark:bg-white/10">{kw}</span>
-                    ))}
-                  </div>
+              <AdaptiveCard key={m.id} className="p-5 space-y-3">
+                <h3 className="text-base font-bold text-white">{m.tool_name}</h3>
+                <div className="rounded-xl bg-rose-500/20 border border-rose-400/40 p-3 space-y-1 text-xs text-rose-100">
+                  {m.safety_redlines.map((r, i) => <div key={i}>⛔ {r}</div>)}
                 </div>
-                <div className="rounded-2xl border border-red-500/50 bg-red-500/10 p-3.5 text-xs text-red-700 dark:text-red-300">
-                  <div className="font-semibold">安全红线（操作前必读）</div>
-                  <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                    {manual.safety_redlines.map((r, i) => (<li key={i}>{r}</li>))}
-                  </ul>
-                </div>
-                <div className="flex flex-col gap-2 rounded-2xl bg-amber-500/10 p-3.5 text-xs">
-                  <div className="font-semibold text-amber-800 dark:text-amber-300">前置安全确认（全部勾选后解锁实操步骤）</div>
-                  {manual.ppe_checklist.map((item, idx) => {
-                    const key = `${manual.id}-ppe-${idx}`;
-                    return (
-                      <label key={key} className="flex cursor-pointer items-start gap-2">
-                        <input type="checkbox" checked={Boolean(checkedPpe[key])} onChange={(e) => setCheckedPpe((prev) => ({ ...prev, [key]: e.target.checked }))} className="mt-0.5 accent-amber-600" />
-                        <span>{item}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-                {ppeConfirmed ? (
-                  <>
-                    <ol className="flex flex-col gap-2">
-                      {manual.steps.map((s) => (
-                        <li key={s.step} className="flex gap-3 rounded-2xl bg-black/[0.03] p-3 text-xs dark:bg-white/[0.04]">
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-mono text-xs font-semibold text-white">{s.step}</span>
-                          <div>
-                            <div className="font-semibold">{s.title}</div>
-                            <p className="mt-0.5 opacity-85">{s.detail}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                    {manual.spec_table && manual.spec_table.length > 0 && (
-                      <div className="overflow-hidden rounded-2xl border border-black/10 text-xs dark:border-white/10">
-                        <table className="w-full text-left">
-                          <thead className="bg-black/5 dark:bg-white/5">
-                            <tr><th className="px-3 py-2 font-medium">项目</th><th className="px-3 py-2 font-medium">参考标准 / 规格</th></tr>
-                          </thead>
-                          <tbody>
-                            {manual.spec_table.map((row, idx) => (
-                              <tr key={idx} className="border-t border-black/10 dark:border-white/10">
-                                <td className="px-3 py-2 font-medium">{row.item}</td>
-                                <td className="px-3 py-2 font-mono opacity-85">{row.spec}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                <label className="flex items-start gap-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 p-3 text-xs text-amber-100 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={ok}
+                    onChange={(e) => setConfirmedPpe((p) => ({ ...p, [m.id]: e.target.checked }))}
+                    className="mt-0.5 w-4 h-4 accent-emerald-400"
+                  />
+                  <span>
+                    我已确认佩戴/核查安全防护：{m.ppe_checklist.join("；")}
+                  </span>
+                </label>
+                {ok && (
+                  <div className="space-y-2 text-xs">
+                    {m.steps.map((s) => (
+                      <div key={s.step} className="rounded-xl bg-white/5 border border-white/10 p-3">
+                        <span className="font-semibold text-sky-200">第 {s.step} 步 {s.title}：</span>
+                        <span className="text-slate-200">{s.detail}</span>
                       </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="rounded-2xl border border-dashed border-black/20 p-4 text-center text-xs opacity-65 dark:border-white/20">
-                    请先完成上方安全防护核对，以解锁 {manual.tool_name} 标准实操步骤与参数表
+                    ))}
                   </div>
                 )}
               </AdaptiveCard>
@@ -187,4 +143,4 @@ export function SurvivalToolDeck({ guides, manuals }: { guides: SurvivalGuide[];
       )}
     </div>
   );
-}
+};

@@ -8,312 +8,484 @@ import { ChemicalRedlineChecker } from "@/modules/decoder/ChemicalRedlineChecker
 import { AlmanacRegionalExplorer } from "@/modules/almanac/AlmanacRegionalExplorer";
 import { SurvivalToolDeck } from "@/modules/survival/SurvivalToolDeck";
 import { loadAppDataset, type AppDataset } from "@/services/dataLoader";
-import { importKnowledgePack, searchGlobal } from "@/services/knowledgeService";
+import { globalSearch, importKnowledgePack } from "@/services/knowledgeService";
 import { addPriceAnchor, deletePriceAnchor } from "@/services/marketAnchorService";
-import type { GlobalSearchHit, KnowledgePackPayload, SearchModule } from "@/types/knowledgePack";
+import { isTauriRuntime } from "@/services/db";
+import { CHINA_SUB_REGIONS, getRegionById } from "@/data/regions";
+import {
+  CURRENT_APP_VERSION,
+  detectClientPlatform,
+  getMirrorPrefix,
+  runInAppUpdate,
+  setMirrorPrefix,
+  applyMirrorUrl
+} from "@/services/updaterService";
+import { loadFavorites, toggleFavoriteKey } from "@/services/webFallbackStore";
+import type { GlobalSearchHit, KnowledgePackPayload } from "@/types/knowledgePack";
 
-type NavTab = "market" | "decoder" | "almanac" | "survival" | "profile";
+type TabId = "market" | "decoder" | "almanac" | "survival" | "profile";
 
-const MODULE_TO_TAB: Record<SearchModule, NavTab> = {
-  tariff: "market",
-  fabric: "decoder",
-  chemical: "decoder",
-  produce: "almanac",
-  regional: "almanac",
-  survival: "survival",
-  tool: "survival",
-};
+interface PackManifestItem {
+  id: string;
+  filename: string;
+  name: string;
+  category: string;
+  description: string;
+  version: string;
+  item_count: number;
+  size_kb: number;
+}
 
-const MODULE_LABEL: Record<SearchModule, string> = {
-  tariff: "电价",
-  fabric: "布料",
-  chemical: "成分",
-  produce: "节气",
-  regional: "产区",
-  survival: "急救",
-  tool: "工具",
-};
-
-const NAV_ITEMS: Array<{ key: NavTab; label: string; shortLabel: string }> = [
-  { key: "market", label: "行情电力", shortLabel: "行情" },
-  { key: "decoder", label: "材质成分", shortLabel: "材质" },
-  { key: "almanac", label: "节气风物", shortLabel: "节气" },
-  { key: "survival", label: "生存工具", shortLabel: "生存" },
-  { key: "profile", label: "设置与知识包", shortLabel: "设置" },
+const TABS: Array<{ id: TabId; label: string; icon: string }> = [
+  { id: "market", label: "行情电价", icon: "⚡" },
+  { id: "decoder", label: "材质成分", icon: "🧪" },
+  { id: "almanac", label: "节气物候", icon: "🌾" },
+  { id: "survival", label: "应急生存", icon: "🧭" },
+  { id: "profile", label: "知识与更新", icon: "📦" },
 ];
 
-export default function App() {
-  const { effectiveMode, webgl2Supported, setMode } = useSurfaceMode();
-  const [activeTab, setActiveTab] = useState<NavTab>("market");
-  const [data, setData] = useState<AppDataset | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [searchText, setSearchText] = useState("");
-  const [isComposing, setIsComposing] = useState(false);
-  const [searchHits, setSearchHits] = useState<GlobalSearchHit[]>([]);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [importStatus, setImportStatus] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+export function App() {
+  const { mode, setUserPreference, preference } = useSurfaceMode();
+  const [tab, setTab] = useState<TabId>("market");
+  const [dataset, setDataset] = useState<AppDataset | null>(null);
+  const [regionId, setRegionId] = useState<string>(() => localStorage.getItem("wanxiang_region_id") ?? "gd-prd");
+  const [favorites, setFavorites] = useState<string[]>(() => loadFavorites());
 
-  const switchTab = useCallback((nextTab: NavTab) => {
-    const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (doc.startViewTransition && !reducedMotion) {
-      doc.startViewTransition(() => setActiveTab(nextTab));
+  const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<GlobalSearchHit[]>([]);
+  const [packManifest, setPackManifest] = useState<PackManifestItem[]>([]);
+  const [selectedPacks, setSelectedPacks] = useState<string[]>([]);
+  const [packStatus, setPackStatus] = useState("");
+  const [importingPacks, setImportingPacks] = useState(false);
+
+  const [mirrorInput, setMirrorInput] = useState(() => getMirrorPrefix());
+  const [updateMsg, setUpdateMsg] = useState("");
+  const [updatePct, setUpdatePct] = useState<number | undefined>(undefined);
+  const [updating, setUpdating] = useState(false);
+  const isComposingRef = useRef(false);
+
+  const currentRegion = getRegionById(regionId);
+
+  const reload = useCallback(async () => {
+    const data = await loadAppDataset();
+    setDataset(data);
+  }, []);
+
+  useEffect(() => {
+    void reload();
+    fetch("./packs/manifest.json")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((m) => {
+        if (m?.packs) {
+          setPackManifest(m.packs);
+          setSelectedPacks(m.packs.map((x: PackManifestItem) => x.filename));
+        }
+      })
+      .catch(() => {});
+  }, [reload]);
+
+  const handleRegionChange = (id: string) => {
+    setRegionId(id);
+    localStorage.setItem("wanxiang_region_id", id);
+  };
+
+  const handleTabChange = (nextTab: TabId) => {
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { finished: Promise<void> };
+    };
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (doc.startViewTransition && !reduced) {
+      doc.startViewTransition(() => setTab(nextTab));
     } else {
-      setActiveTab(nextTab);
+      setTab(nextTab);
     }
-    setSearchOpen(false);
-  }, []);
+  };
 
-  const reloadAll = useCallback(async () => {
-    const next = await loadAppDataset();
-    setData(next);
-    setLoading(false);
-  }, []);
-
-  useEffect(() => {
-    reloadAll().catch((err) => {
-      console.error("初始化读取数据失败:", err);
-      setLoading(false);
-    });
-  }, [reloadAll]);
-
-  // IME-safe 防抖检索：中文拼音组合期间不误触发查询
-  useEffect(() => {
-    if (isComposing) return;
-    const q = searchText.trim();
-    if (!q) {
-      setSearchHits([]);
+  const runSearch = async (val: string) => {
+    setQuery(val);
+    if (!val.trim()) {
+      setHits([]);
       return;
     }
-    const timer = window.setTimeout(() => {
-      searchGlobal(q, { limit: 12 })
-        .then((hits) => {
-          setSearchHits(hits);
-          setSearchOpen(true);
-        })
-        .catch(console.error);
-    }, 180);
-    return () => window.clearTimeout(timer);
-  }, [searchText, isComposing]);
+    const res = await globalSearch(val);
+    setHits(res);
+  };
 
-  const handleAddAnchor = async (entry: NewPriceAnchor) => {
-    await addPriceAnchor(entry);
-    await reloadAll();
+  const handleDownloadPacks = async (filenames: string[]) => {
+    if (filenames.length === 0) return;
+    setImportingPacks(true);
+    setPackStatus(`正在下载并导入 ${filenames.length} 个知识包...`);
+    let okCount = 0;
+    try {
+      for (const fname of filenames) {
+        let res = await fetch(`./packs/${fname}`);
+        if (!res.ok) {
+          const remoteRaw = `https://kxsswd.github.io/wanxiang-life-toolkit/packs/${fname}`;
+          res = await fetch(applyMirrorUrl(remoteRaw, mirrorInput));
+        }
+        if (!res.ok) throw new Error(`${fname} 下载失败 (HTTP ${res.status})`);
+        const payload = (await res.json()) as KnowledgePackPayload;
+        await importKnowledgePack(payload);
+        okCount++;
+      }
+      await reload();
+      setPackStatus(`成功导入 ${okCount} 个知识包，所有模块数据已刷新！`);
+    } catch (err) {
+      setPackStatus(`导入中断：${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setImportingPacks(false);
+    }
+  };
+
+  const handleLocalFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const payload = JSON.parse(await file.text()) as KnowledgePackPayload;
+      const summary = await importKnowledgePack(payload);
+      await reload();
+      setPackStatus(`本地导入成功：${summary.packId} (v${summary.version})`);
+    } catch (err) {
+      setPackStatus(`本地导入失败：${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
+  const handleCheckUpdate = async () => {
+    setUpdating(true);
+    setUpdatePct(undefined);
+    setUpdateMsg("正在连接更新服务器...");
+    try {
+      const res = await runInAppUpdate((msg, pct) => {
+        setUpdateMsg(msg);
+        if (pct !== undefined) setUpdatePct(pct);
+      });
+      setUpdateMsg(res.message);
+    } catch (err) {
+      setUpdateMsg(`检查更新失败：${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const handleExportBackup = () => {
+    const backup = {
+      exported_at: new Date().toISOString(),
+      version: CURRENT_APP_VERSION,
+      region_id: regionId,
+      favorites,
+      anchors: dataset?.anchors ?? [],
+      custom_ev: localStorage.getItem("wanxiang_custom_ev_stations_v1") ?? "[]",
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `wanxiang-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  };
+
+  const handleJumpHit = (h: GlobalSearchHit) => {
+    if (h.module === "tariff") setTab("market");
+    else if (h.module === "fabric" || h.module === "chemical") setTab("decoder");
+    else if (h.module === "produce" || h.module === "regional") setTab("almanac");
+    else setTab("survival");
+    setHits([]);
+  };
+
+  const handleAddAnchor = async (a: NewPriceAnchor) => {
+    await addPriceAnchor(a);
+    await reload();
   };
 
   const handleDeleteAnchor = async (id: number) => {
     await deletePriceAnchor(id);
-    await reloadAll();
+    await reload();
   };
 
-  const handleFileImport = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      setImportStatus("正在校验并写入本地离线库...");
-      const text = await file.text();
-      const payload = JSON.parse(text) as KnowledgePackPayload;
-      const summary = await importKnowledgePack(payload);
-      const total = Object.values(summary.counts).reduce((a, b) => a + b, 0);
-      setImportStatus(`导入成功：${summary.packId} (v${summary.version})，共更新 ${total} 条记录。`);
-      await reloadAll();
-    } catch (err) {
-      setImportStatus(`导入失败：${err instanceof Error ? err.message : String(err)}`);
-    } finally {
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    }
-  };
+  const platformName = detectClientPlatform();
 
   return (
-    <div className="min-h-dvh bg-[radial-gradient(ellipse_at_top_left,_rgba(14,165,233,0.14),_transparent_50%),radial-gradient(ellipse_at_bottom_right,_rgba(99,102,241,0.12),_transparent_50%)] bg-slate-50 px-4 py-5 text-slate-900 dark:bg-zinc-950 dark:text-slate-100">
-      <div className="mx-auto flex max-w-5xl flex-col gap-5 pb-24 sm:pb-8">
-        <header className="sticky top-3 z-30 flex flex-col gap-3">
-          <AdaptiveCard className="relative flex flex-col gap-3 p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight">万象生活</h1>
-                <span className="rounded-full bg-sky-500/15 px-2 py-0.5 font-mono text-[11px] font-medium text-sky-700 dark:text-sky-300">
-                  v1.0.1
-                </span>
-                <span className="rounded-full bg-black/5 px-2 py-0.5 text-[11px] opacity-75 dark:bg-white/10">
-                  {effectiveMode === "webgl" ? "液态玻璃" : effectiveMode === "css-frost" ? "大气玻璃" : "省电纯色"}
-                </span>
-              </div>
-
-              <div className="relative flex-1 sm:max-w-md">
-                <input
-                  type="search"
-                  aria-label="跨模块全局搜索"
-                  value={searchText}
-                  onFocus={() => searchHits.length > 0 && setSearchOpen(true)}
-                  onCompositionStart={() => setIsComposing(true)}
-                  onCompositionEnd={(e) => {
-                    setIsComposing(false);
-                    setSearchText(e.currentTarget.value);
-                  }}
-                  onChange={(e) => setSearchText(e.target.value)}
-                  placeholder="搜一切：天丝、84消毒液、陈皮、油锅起火、万用表..."
-                  className="min-h-[40px] w-full rounded-full border border-black/15 bg-white/75 px-4 py-1.5 text-sm outline-none focus:border-sky-600 dark:border-white/15 dark:bg-black/30"
-                />
-
-                {searchOpen && searchHits.length > 0 && (
-                  <div
-                    role="listbox"
-                    aria-label="全局搜索结果"
-                    className="absolute right-0 left-0 top-12 z-40 max-h-80 overflow-y-auto rounded-2xl border border-black/10 bg-white/95 p-2 shadow-xl backdrop-blur-xl dark:border-white/15 dark:bg-zinc-900/95"
-                  >
-                    {searchHits.map((hit) => (
-                      <button
-                        key={`${hit.module}-${hit.record_id}`}
-                        type="button"
-                        role="option"
-                        onClick={() => switchTab(MODULE_TO_TAB[hit.module])}
-                        className="flex min-h-[44px] w-full flex-col justify-center gap-0.5 rounded-xl px-3 py-2 text-left transition hover:bg-black/5 dark:hover:bg-white/10"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="rounded bg-sky-500/15 px-1.5 py-0.5 text-[10px] font-medium text-sky-700 dark:text-sky-300">
-                            {MODULE_LABEL[hit.module]}
-                          </span>
-                          <span className="text-xs font-semibold">{hit.title}</span>
-                        </div>
-                        <span className="line-clamp-1 text-[11px] opacity-70">{hit.snippet}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
+    <div className="min-h-dvh pb-24 sm:pb-8 flex flex-col">
+      <header className="sticky top-0 z-30 backdrop-blur-2xl bg-slate-950/65 border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center text-white font-bold shadow-lg shadow-sky-500/20">
+              万
             </div>
+            <div>
+              <h1 className="text-base font-bold text-white leading-tight">万象生活</h1>
+              <p className="text-[11px] text-slate-300">
+                v{CURRENT_APP_VERSION} · {isTauriRuntime() ? (platformName === "android" ? "Android 原生版" : "Windows 桌面版") : "iOS / 网页免签版"}
+              </p>
+            </div>
+          </div>
 
-            <nav aria-label="主导航" className="hidden gap-1.5 sm:flex">
-              {NAV_ITEMS.map((item) => (
-                <AdaptiveButton
-                  key={item.key}
-                  aria-current={activeTab === item.key ? "page" : undefined}
-                  material={activeTab === item.key ? "tinted" : "clear"}
-                  className="px-3.5 py-1.5 text-xs"
-                  onClick={() => switchTab(item.key)}
-                >
-                  {item.label}
-                </AdaptiveButton>
+          <div className="flex flex-wrap items-center gap-2 flex-1 max-w-2xl justify-end">
+            <select
+              value={regionId}
+              onChange={(e) => handleRegionChange(e.target.value)}
+              aria-label="选择所在省份与省内区域"
+              className="rounded-xl bg-slate-900/80 border border-white/15 px-2.5 py-2 text-xs text-sky-200 outline-none min-h-[40px]"
+            >
+              {CHINA_SUB_REGIONS.map((r) => (
+                <option key={r.id} value={r.id}>
+                  📍 {r.label}
+                </option>
               ))}
-            </nav>
-          </AdaptiveCard>
-        </header>
+            </select>
 
-        {loading || !data ? (
-          <AdaptiveCard className="p-8 text-center text-sm opacity-70">正在加载本地离线数据库...</AdaptiveCard>
+            <div className="relative flex-1 min-w-[180px] max-w-xs">
+              <input
+                value={query}
+                onCompositionStart={() => { isComposingRef.current = true; }}
+                onCompositionEnd={(e) => {
+                  isComposingRef.current = false;
+                  void runSearch(e.currentTarget.value);
+                }}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setQuery(v);
+                  if (!isComposingRef.current) void runSearch(v);
+                }}
+                placeholder="全局搜索：电价/油价/E211/天丝/地震..."
+                aria-label="全局离线知识搜索"
+                className="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-xs text-white placeholder:text-slate-400 outline-none focus:border-sky-400 min-h-[40px]"
+              />
+              {hits.length > 0 && (
+                <div role="listbox" className="absolute left-0 right-0 mt-1.5 rounded-2xl bg-slate-950/95 border border-white/15 shadow-2xl max-h-80 overflow-y-auto z-50 divide-y divide-white/10">
+                  {hits.map((h) => (
+                    <button
+                      key={`${h.module}-${h.record_id}`}
+                      type="button"
+                      onClick={() => handleJumpHit(h)}
+                      className="w-full text-left px-3.5 py-2.5 hover:bg-white/10 transition flex items-start justify-between gap-2"
+                    >
+                      <div>
+                        <div className="text-xs font-semibold text-white">{h.title}</div>
+                        <div className="text-[11px] text-slate-300 line-clamp-1">{h.snippet}</div>
+                      </div>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 shrink-0">{h.module}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <nav className="hidden sm:flex items-center gap-1.5" aria-label="主导航">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => handleTabChange(t.id)}
+                className={`px-3 py-2 rounded-xl text-xs font-medium transition min-h-[40px] ${
+                  tab === t.id
+                    ? "bg-sky-500/30 border border-sky-300/50 text-white"
+                    : "text-slate-300 hover:bg-white/10 border border-transparent"
+                }`}
+              >
+                {t.icon} {t.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-5 space-y-5">
+        {!dataset ? (
+          <AdaptiveCard className="p-8 text-center text-sm text-slate-200">正在装载本地离线数据库...</AdaptiveCard>
         ) : (
-          <main className="flex flex-col gap-5">
-            {activeTab === "market" && (
-              <>
-                {data.tariffs[0] ? (
-                  <TouClockCard tariff={data.tariffs[0]} />
-                ) : (
-                  <AdaptiveCard className="p-5 text-xs opacity-75">
-                    尚未导入电价规则，请前往「设置与知识包」导入基础 JSON 知识包（knowledge_pack_v1.json）。
-                  </AdaptiveCard>
-                )}
-                <PriceAnchorBoard quotes={data.quotes} anchors={data.anchors} onAddAnchor={handleAddAnchor} onDeleteAnchor={handleDeleteAnchor} />
-              </>
+          <>
+            {tab === "market" && (
+              <div className="space-y-5">
+                <TouClockCard tariffs={dataset.tariffs} currentRegion={currentRegion} />
+                <PriceAnchorBoard
+                  quotes={dataset.quotes}
+                  anchors={dataset.anchors}
+                  currentRegion={currentRegion}
+                  onAddAnchor={handleAddAnchor}
+                  onDeleteAnchor={handleDeleteAnchor}
+                />
+              </div>
             )}
 
-            {activeTab === "decoder" && (
-              <>
-                <FabricBlendCalculator fibers={data.fibers} />
-                <ChemicalRedlineChecker ingredients={data.chemicals} incompatibilities={data.incompatibilities} />
-              </>
+            {tab === "decoder" && (
+              <div className="space-y-5">
+                <FabricBlendCalculator fibers={dataset.fibers} />
+                <ChemicalRedlineChecker ingredients={dataset.chemicals} incompatibilities={dataset.incompatibilities} />
+              </div>
             )}
 
-            {activeTab === "almanac" && (
-              <AlmanacRegionalExplorer produceList={data.produce} specialties={data.specialties} />
+            {tab === "almanac" && (
+              <AlmanacRegionalExplorer
+                produce={dataset.produce}
+                specialties={dataset.specialties}
+                defaultZone={currentRegion.climateZone}
+              />
             )}
 
-            {activeTab === "survival" && (
-              <SurvivalToolDeck guides={data.guides} manuals={data.manuals} />
+            {tab === "survival" && (
+              <SurvivalToolDeck guides={dataset.guides} manuals={dataset.manuals} />
             )}
 
-            {activeTab === "profile" && (
-              <div className="flex flex-col gap-4">
-                <AdaptiveCard className="flex flex-col gap-3 p-5">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-sm font-semibold">视觉渲染与省电降级</h2>
-                    <span className="text-xs opacity-70">
-                      {webgl2Supported ? "当前设备支持 WebGL2" : "设备不支持 WebGL2，已自动降级"}
-                    </span>
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <AdaptiveButton material={effectiveMode === "webgl" ? "tinted" : "clear"} disabled={!webgl2Supported} onClick={() => setMode("webgl")}>
-                      液态玻璃 (WebGL2)
-                    </AdaptiveButton>
-                    <AdaptiveButton material={effectiveMode === "css-frost" ? "tinted" : "clear"} onClick={() => setMode("css-frost")}>
-                      大气玻璃 (CSS)
-                    </AdaptiveButton>
-                    <AdaptiveButton material={effectiveMode === "solid-eco" ? "tinted" : "clear"} onClick={() => setMode("solid-eco")}>
-                      纯色省电 / 应急模式
-                    </AdaptiveButton>
-                  </div>
-                </AdaptiveCard>
-
-                <AdaptiveCard className="flex flex-col gap-3 p-5">
+            {tab === "profile" && (
+              <div className="space-y-5">
+                {/* 软件内自动更新卡片 */}
+                <AdaptiveCard className="p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h2 className="text-sm font-semibold">离线知识包导入与管理</h2>
-                      <p className="text-xs opacity-70">支持导入标准 JSON 知识包，自动增量更新且保留个人价格锚点记录</p>
+                      <h2 className="text-lg font-semibold text-white">软件内版本更新（v{CURRENT_APP_VERSION}）</h2>
+                      <p className="text-xs text-slate-300">
+                        {platformName === "windows"
+                          ? "Windows 支持软件内签名下载与自动覆盖重启"
+                          : platformName === "android"
+                          ? "Android 支持软件内直接下载 APK 并拉起系统安装器（无需跳转浏览器）"
+                          : "iOS 网页版支持 Service Worker 页面内热更新缓存"}
+                      </p>
                     </div>
-                    <input ref={fileInputRef} type="file" accept=".json,application/json" onChange={handleFileImport} className="hidden" />
-                    <AdaptiveButton material="tinted" className="min-h-[40px] px-4 py-1.5 text-xs" onClick={() => fileInputRef.current?.click()}>
-                      选择 JSON 知识包导入
+                    <AdaptiveButton onClick={handleCheckUpdate} disabled={updating}>
+                      {updating ? "处理中..." : "检查并应用更新"}
                     </AdaptiveButton>
                   </div>
-                  {importStatus && (
-                    <div role="status" className="rounded-xl bg-sky-500/10 px-3 py-2 text-xs text-sky-700 dark:text-sky-300">
-                      {importStatus}
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="text-slate-300">国内下载加速前缀（可选）：</span>
+                    <input
+                      value={mirrorInput}
+                      onChange={(e) => {
+                        setMirrorInput(e.target.value);
+                        setMirrorPrefix(e.target.value);
+                      }}
+                      placeholder="留空直连，或填如 https://gh-proxy.com/"
+                      className="flex-1 min-w-[220px] rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-white"
+                    />
+                  </div>
+                  {updateMsg && (
+                    <div className="rounded-xl bg-sky-500/15 border border-sky-400/30 p-3 text-xs text-sky-100 space-y-1.5">
+                      <div>{updateMsg}</div>
+                      {updatePct !== undefined && (
+                        <div className="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                          <div className="h-full bg-sky-400 transition-all" style={{ width: `${updatePct}%` }} />
+                        </div>
+                      )}
                     </div>
                   )}
-                  <div className="flex flex-col gap-2 pt-1">
-                    {data.packs.length === 0 ? (
-                      <div className="text-xs opacity-60">暂未导入任何知识包</div>
-                    ) : (
-                      data.packs.map((p) => (
-                        <div key={p.id} className="flex items-center justify-between rounded-xl bg-black/[0.03] px-3 py-2 text-xs dark:bg-white/[0.04]">
-                          <div>
-                            <span className="font-medium">{p.name}</span>
-                            <span className="ml-2 font-mono opacity-65">v{p.version}</span>
-                          </div>
-                          <span className="opacity-55">{p.imported_at}</span>
-                        </div>
-                      ))
-                    )}
+                </AdaptiveCard>
+
+                {/* 在线选择下载 JSON 知识包中心 */}
+                <AdaptiveCard className="p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-lg font-semibold text-white">JSON 知识包选择下载中心</h2>
+                      <p className="text-xs text-slate-300">按需勾选下载官方全量离线资料包，或导入本地自定义 JSON</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <AdaptiveButton
+                        onClick={() => handleDownloadPacks(selectedPacks)}
+                        disabled={importingPacks || selectedPacks.length === 0}
+                      >
+                        {importingPacks ? "导入中..." : `下载并导入选中 (${selectedPacks.length})`}
+                      </AdaptiveButton>
+                      <label className="cursor-pointer inline-flex items-center px-3 py-2 rounded-xl bg-white/10 border border-white/20 text-xs text-white hover:bg-white/20 min-h-[40px]">
+                        从本地导入 .json
+                        <input type="file" accept=".json,application/json" onChange={handleLocalFileImport} className="hidden" />
+                      </label>
+                    </div>
                   </div>
+
+                  {packStatus && (
+                    <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/30 px-3 py-2 text-xs text-emerald-200">
+                      {packStatus}
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+                    {packManifest.map((item) => {
+                      const checked = selectedPacks.includes(item.filename);
+                      const installed = dataset.packs.some((p) => p.id === item.id);
+                      return (
+                        <label
+                          key={item.id}
+                          className={`rounded-xl border p-3 flex items-start gap-2.5 cursor-pointer transition ${
+                            checked ? "bg-sky-500/15 border-sky-400/40" : "bg-white/5 border-white/10"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) =>
+                              setSelectedPacks((prev) =>
+                                e.target.checked ? [...prev, item.filename] : prev.filter((x) => x !== item.filename)
+                              )
+                            }
+                            className="mt-1 w-4 h-4 accent-sky-400"
+                          />
+                          <div className="flex-1 space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold text-white">{item.name}</span>
+                              <span className={`px-1.5 py-0.5 rounded text-[10px] ${installed ? "bg-emerald-500/25 text-emerald-200" : "bg-white/10 text-slate-300"}`}>
+                                {installed ? "已装载" : `${item.size_kb} KB`}
+                              </span>
+                            </div>
+                            <div className="text-slate-300">{item.description}</div>
+                            <div className="text-[11px] text-slate-400">包含 {item.item_count} 条记录 · v{item.version}</div>
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </AdaptiveCard>
+
+                {/* 渲染模式与个人数据备份 */}
+                <AdaptiveCard className="p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-semibold text-white">视觉省电模式与个人数据备份</h3>
+                      <p className="text-xs text-slate-300">当前渲染模式：{mode}（可一键导出价格锚点与收藏站点备份）</p>
+                    </div>
+                    <AdaptiveButton onClick={handleExportBackup}>导出个人数据备份 (.json)</AdaptiveButton>
+                  </div>
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    {(["auto", "webgl", "css-frost", "solid-eco"] as const).map((m) => (
+                      <AdaptiveButton
+                        key={m}
+                        onClick={() => setUserPreference(m)}
+                        className={preference === m ? "bg-sky-500/40 border-sky-300/60" : ""}
+                      >
+                        {m === "auto" ? "自动侦测" : m === "webgl" ? "WebGL 液态玻璃" : m === "css-frost" ? "CSS 磨砂省电" : "纯色极简零耗电"}
+                      </AdaptiveButton>
+                    ))}
+                  </div>
+                  {favorites.length > 0 && (
+                    <div className="text-xs text-slate-300">
+                      已收藏条目数：{favorites.length}
+                      <button type="button" onClick={() => setFavorites(toggleFavoriteKey(favorites[0]))} className="ml-2 text-sky-300 underline">
+                        管理
+                      </button>
+                    </div>
+                  )}
                 </AdaptiveCard>
               </div>
             )}
-          </main>
+          </>
         )}
-      </div>
+      </main>
 
-      {/* 移动端底部固定导航（适配 44px 触控热区与 iOS 安全区） */}
-      <nav
-        aria-label="移动端底部导航"
-        className="pb-safe fixed right-3 bottom-3 left-3 z-30 flex justify-around rounded-full border border-black/10 bg-white/85 px-1.5 pt-1.5 shadow-lg backdrop-blur-xl sm:hidden dark:border-white/15 dark:bg-zinc-900/85"
-      >
-        {NAV_ITEMS.map((item) => (
+      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-40 backdrop-blur-2xl bg-slate-950/85 border-t border-white/10 pb-safe px-2 py-1.5 flex justify-around" aria-label="移动端导航">
+        {TABS.map((t) => (
           <button
-            key={item.key}
+            key={t.id}
             type="button"
-            aria-current={activeTab === item.key ? "page" : undefined}
-            onClick={() => switchTab(item.key)}
-            className={`min-h-[44px] flex-1 rounded-full px-2 text-xs font-medium transition ${
-              activeTab === item.key
-                ? "bg-sky-600 text-white"
-                : "text-slate-700 dark:text-slate-300"
+            onClick={() => handleTabChange(t.id)}
+            className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-xl text-[11px] min-h-[44px] min-w-[56px] ${
+              tab === t.id ? "text-sky-300 bg-sky-500/20 font-semibold" : "text-slate-300"
             }`}
           >
-            {item.shortLabel}
+            <span className="text-base">{t.icon}</span>
+            <span>{t.label}</span>
           </button>
         ))}
       </nav>
     </div>
   );
 }
+
+export default App;

@@ -5,11 +5,11 @@ export interface ChemicalIngredient {
   id: string;
   name: string;
   aliases: string[];
-  domain: "skincare" | "supplement" | "food_additive" | "household_cleaning";
+  domain: string;
   unit: string;
-  effective_min?: number | null;
+  effective_min: number | null;
   optimal_range: string;
-  safe_upper_limit?: number | null;
+  safe_upper_limit: number | null;
   dose_effects: Array<{ dose: string; effect: string }>;
   overdose_risks: string;
 }
@@ -23,129 +23,153 @@ export interface ChemicalIncompatibility {
   emergency_action: string;
 }
 
-const SEVERITY_STYLE = {
-  fatal: { label: "致命高危 · 严禁混用", box: "border-red-500 bg-red-500/15 text-red-700 dark:text-red-300" },
-  danger: { label: "高风险冲突", box: "border-orange-500 bg-orange-500/15 text-orange-700 dark:text-orange-300" },
-  caution: { label: "谨慎叠加", box: "border-amber-500 bg-amber-500/15 text-amber-700 dark:text-amber-300" },
+const DOMAIN_LABELS: Record<string, string> = {
+  all: "全部成分",
+  food_additive: "食品与添加剂",
+  pharma_otc: "常见OTC药品",
+  household_cleaning: "日化清洁消毒",
+  skincare: "护肤功效",
+  supplement: "膳食营养",
 };
 
-export function ChemicalRedlineChecker({
-  ingredients,
-  incompatibilities,
-}: {
+export const ChemicalRedlineChecker: React.FC<{
   ingredients: ChemicalIngredient[];
   incompatibilities: ChemicalIncompatibility[];
-}) {
+}> = ({ ingredients, incompatibilities }) => {
+  const [domain, setDomain] = useState<string>("all");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-  const [doses, setDoses] = useState<Record<string, string>>({});
+  const [query, setQuery] = useState("");
+  const [doseInput, setDoseInput] = useState<string>("");
 
-  const ingredientMap = useMemo(() => new Map(ingredients.map((item) => [item.id, item])), [ingredients]);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return ingredients.filter((c) => {
+      if (domain !== "all" && c.domain !== domain) return false;
+      if (!q) return true;
+      return (
+        c.name.toLowerCase().includes(q) ||
+        c.aliases.some((a) => a.toLowerCase().includes(q)) ||
+        c.overdose_risks.toLowerCase().includes(q)
+      );
+    });
+  }, [ingredients, domain, query]);
 
-  const toggleSelect = (id: string) => {
-    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  const toggle = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
   };
 
-  const triggeredAlerts = useMemo(() => {
-    const idSet = new Set(selectedIds);
-    return incompatibilities
-      .filter((rule) => idSet.has(rule.ingredient_a_id) && idSet.has(rule.ingredient_b_id))
-      .sort((a, b) => ({ fatal: 0, danger: 1, caution: 2 }[a.severity] - { fatal: 0, danger: 1, caution: 2 }[b.severity]));
+  const alerts = useMemo(() => {
+    const set = new Set(selectedIds);
+    return incompatibilities.filter(
+      (inc) => set.has(inc.ingredient_a_id) && set.has(inc.ingredient_b_id)
+    );
   }, [selectedIds, incompatibilities]);
 
-  const evaluateDose = (item: ChemicalIngredient, rawValue: string) => {
-    const val = Number(rawValue);
-    if (!rawValue.trim() || Number.isNaN(val)) return null;
-    if (item.safe_upper_limit != null && val > item.safe_upper_limit) {
-      return { tone: "text-red-600 dark:text-red-400", text: `已超过安全上限 (${item.safe_upper_limit}${item.unit})，请勿使用该剂量` };
-    }
-    if (item.effective_min != null && val < item.effective_min) {
-      return { tone: "text-amber-600 dark:text-amber-400", text: `低于常规起效阈值 (${item.effective_min}${item.unit})，效果可能不明显` };
-    }
-    return { tone: "text-emerald-600 dark:text-emerald-400", text: `处于常规有效安全区间（参考：${item.optimal_range}）` };
-  };
+  const activeDetails = ingredients.filter((c) => selectedIds.includes(c.id));
 
   return (
-    <AdaptiveCard className="flex flex-col gap-5 p-5">
+    <AdaptiveCard className="p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-base font-semibold">化学成分剂量与混用红线检测</h3>
-          <p className="text-xs opacity-70">勾选 2 项及以上成分自动检测反应禁忌，并可核对具体克数/浓度</p>
+          <h2 className="text-lg font-semibold text-white">食品 · 药品 · 日化成分与混用红线</h2>
+          <p className="text-xs text-slate-300">勾选多种成分或输入添加剂 E 编码，实时核验剂量区间与配伍禁忌</p>
         </div>
-        {selectedIds.length > 0 && (
-          <AdaptiveButton className="px-3 py-1 text-xs" onClick={() => { setSelectedIds([]); setDoses({}); }}>
-            清空已选
-          </AdaptiveButton>
-        )}
+        <div className="rounded-xl bg-amber-500/20 border border-amber-400/40 px-3 py-1.5 text-[11px] text-amber-100">
+          提示：药品与健康成分仅作科普检索，不替代执业医师或药师处方
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {ingredients.map((item) => (
+        {Object.entries(DOMAIN_LABELS).map(([k, label]) => (
           <AdaptiveButton
-            key={item.id}
-            material={selectedIds.includes(item.id) ? "tinted" : "clear"}
-            className="px-3 py-1.5 text-xs"
-            onClick={() => toggleSelect(item.id)}
+            key={k}
+            onClick={() => setDomain(k)}
+            className={domain === k ? "bg-sky-500/40 border-sky-300/60" : ""}
           >
-            {item.name}
+            {label}
           </AdaptiveButton>
         ))}
       </div>
 
-      {triggeredAlerts.length > 0 && (
-        <div className="flex flex-col gap-2.5">
-          {triggeredAlerts.map((alert) => {
-            const style = SEVERITY_STYLE[alert.severity];
-            const nameA = ingredientMap.get(alert.ingredient_a_id)?.name ?? alert.ingredient_a_id;
-            const nameB = ingredientMap.get(alert.ingredient_b_id)?.name ?? alert.ingredient_b_id;
-            return (
-              <div key={alert.id} role="alert" className={`rounded-2xl border p-4 text-xs ${style.box}`}>
-                <div className="flex items-center justify-between font-semibold">
-                  <span>{style.label}</span>
-                  <span>{nameA} + {nameB}</span>
-                </div>
-                <p className="mt-1.5 leading-relaxed">{alert.reaction_summary}</p>
-                <p className="mt-1.5 font-medium">应急处置：{alert.emergency_action}</p>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="搜索成分名、药品名或 E 编码 (如 E211、对乙酰氨基酚、84)..."
+          className="md:col-span-2 rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white min-h-[44px]"
+        />
+        <input
+          type="number"
+          value={doseInput}
+          onChange={(e) => setDoseInput(e.target.value)}
+          placeholder="输入待核验含量/剂量数值..."
+          className="rounded-xl bg-slate-900/70 border border-white/15 px-3 py-2 text-sm text-white min-h-[44px]"
+        />
+      </div>
+
+      {alerts.length > 0 && (
+        <div className="space-y-2">
+          {alerts.map((a) => (
+            <div
+              key={a.id}
+              role="alert"
+              className={`rounded-2xl border p-4 space-y-1 ${
+                a.severity === "fatal"
+                  ? "bg-rose-600/30 border-rose-400 text-rose-100"
+                  : a.severity === "danger"
+                  ? "bg-orange-500/25 border-orange-400 text-orange-100"
+                  : "bg-amber-500/20 border-amber-300 text-amber-100"
+              }`}
+            >
+              <div className="font-bold text-sm">
+                {a.severity === "fatal" ? "⛔ 致命混用红线" : a.severity === "danger" ? "⚠️ 危险配伍" : "⚡ 谨慎叠加"}：{a.reaction_summary}
               </div>
-            );
-          })}
+              <div className="text-xs opacity-95">应急处置：{a.emergency_action}</div>
+            </div>
+          ))}
         </div>
       )}
 
-      {selectedIds.length > 0 && (
-        <div className="flex flex-col gap-3">
-          {selectedIds.map((id) => {
-            const item = ingredientMap.get(id);
-            if (!item) return null;
-            const inputVal = doses[id] ?? "";
-            const verdict = evaluateDose(item, inputVal);
+      <div className="flex flex-wrap gap-2">
+        {filtered.map((c) => {
+          const picked = selectedIds.includes(c.id);
+          return (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => toggle(c.id)}
+              className={`px-3 py-2 rounded-xl text-xs border transition min-h-[40px] ${
+                picked
+                  ? "bg-sky-500/35 border-sky-300 text-white font-semibold"
+                  : "bg-white/5 border-white/10 text-slate-200 hover:bg-white/10"
+              }`}
+            >
+              {picked ? "✓ " : "+ "}{c.name}
+            </button>
+          );
+        })}
+      </div>
+
+      {activeDetails.length > 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {activeDetails.map((c) => {
+            const val = Number(doseInput);
+            const isOver = doseInput !== "" && c.safe_upper_limit != null && val > c.safe_upper_limit;
             return (
-              <div key={id} className="flex flex-col gap-2.5 rounded-2xl bg-black/[0.03] p-4 dark:bg-white/[0.04]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <span className="text-sm font-semibold">{item.name}</span>
-                    <span className="ml-2 text-xs opacity-65">最佳区间：{item.optimal_range}</span>
+              <div key={c.id} className="rounded-xl bg-white/5 border border-white/15 p-3.5 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-white text-sm">{c.name}</span>
+                  <span className="text-slate-300">{DOMAIN_LABELS[c.domain] ?? c.domain}</span>
+                </div>
+                <div className="text-emerald-300">推荐/安全区间：{c.optimal_range}</div>
+                {c.safe_upper_limit != null && (
+                  <div className={isOver ? "text-rose-300 font-bold" : "text-slate-300"}>
+                    安全上限：{c.safe_upper_limit} {c.unit} {isOver ? "（⚠️ 已超出安全上限！）" : ""}
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <input
-                      type="number"
-                      step="any"
-                      placeholder="输入含量"
-                      value={inputVal}
-                      onChange={(e) => setDoses((prev) => ({ ...prev, [id]: e.target.value }))}
-                      className="w-24 rounded-xl border border-black/15 bg-white/70 px-2.5 py-1 font-mono text-xs outline-none focus:border-sky-500 dark:border-white/15 dark:bg-black/30"
-                    />
-                    <span className="font-mono text-xs opacity-70">{item.unit}</span>
-                  </div>
-                </div>
-                {verdict && <div className={`text-xs font-medium ${verdict.tone}`}>{verdict.text}</div>}
-                <div className="flex flex-col gap-1 text-xs opacity-85">
-                  {item.dose_effects.map((d, i) => (
-                    <div key={i}><span className="font-mono font-semibold">{d.dose}：</span>{d.effect}</div>
-                  ))}
-                </div>
-                <div className="border-t border-black/10 pt-2 text-xs opacity-70 dark:border-white/10">
-                  过量风险：{item.overdose_risks}
-                </div>
+                )}
+                <div className="text-amber-200 leading-relaxed">过量与禁忌：{c.overdose_risks}</div>
               </div>
             );
           })}
@@ -153,4 +177,4 @@ export function ChemicalRedlineChecker({
       )}
     </AdaptiveCard>
   );
-}
+};
