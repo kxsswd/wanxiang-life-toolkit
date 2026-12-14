@@ -41,7 +41,7 @@ export async function loadAppDataset(): Promise<AppDataset> {
     incompatibilities, rawProduce, rawSpecialties, rawGuides, rawManuals, packs,
   ] = await Promise.all([
     db.select<Array<Record<string, any>>>("SELECT * FROM electricity_tariffs ORDER BY region_code;"),
-    db.select<MarketQuote[]>("SELECT * FROM market_quotes_cache ORDER BY category, symbol;"),
+    db.select<MarketQuote[]>("SELECT symbol, category, display_name AS name, price, unit, change_pct, updated_at FROM market_quotes_cache ORDER BY category, symbol;"),
     db.select<PriceAnchor[]>("SELECT * FROM price_anchors ORDER BY recorded_at DESC, id DESC;"),
     db.select<Array<Record<string, any>>>("SELECT * FROM fabric_fibers ORDER BY standard_name;"),
     db.select<Array<Record<string, any>>>("SELECT * FROM chemical_ingredients ORDER BY name;"),

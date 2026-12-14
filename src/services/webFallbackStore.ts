@@ -56,14 +56,15 @@ export function loadWebAnchors(): PriceAnchor[] {
     if (raw) return JSON.parse(raw) as PriceAnchor[];
   } catch { /* ignore */ }
   return [
-    { id: 1, category: "metal", symbol: "AU9999", item_name: "沪金 Au99.99", target_buy_price: 600, target_sell_price: 660, hold_qty: 10, hold_cost: 595, unit: "元/克", recorded_at: "2026-12-01", note: "长期定投底仓" }
+    { id: 1, category: "gold", symbol: "AU9999", label: "沪金 Au99.99", anchor_price: 595, quantity: 10, unit: "元/克", action_type: "buy", alert_low: 580, alert_high: 660, recorded_at: "2026-12-01", note: "长期定投底仓" }
   ];
 }
 
-export function addWebAnchor(anchor: Omit<PriceAnchor, "id">): void {
+export function addWebAnchor(anchor: Omit<PriceAnchor, "id" | "recorded_at">): void {
   const list = loadWebAnchors();
   const nextId = list.reduce((m, x) => Math.max(m, x.id), 0) + 1;
-  localStorage.setItem(STORAGE_ANCHORS_KEY, JSON.stringify([{ ...anchor, id: nextId }, ...list]));
+  const recorded_at = new Date().toISOString().slice(0, 10);
+  localStorage.setItem(STORAGE_ANCHORS_KEY, JSON.stringify([{ ...anchor, id: nextId, recorded_at }, ...list]));
 }
 
 export function deleteWebAnchor(id: number): void {
@@ -196,7 +197,7 @@ export function loadWebDataset(): AppDataset {
 
 export const searchWebGlobal = searchWebDataset;
 
-export function searchWebDataset(query: string, moduleFilter?: string): GlobalSearchHit[] {
+export function searchWebDataset(query: string, moduleFilter?: string, limit = 30): GlobalSearchHit[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
   const data = loadWebDataset();
@@ -256,5 +257,5 @@ export function searchWebDataset(query: string, moduleFilter?: string): GlobalSe
       }
     }
   }
-  return hits.slice(0, 30);
+  return hits.slice(0, limit);
 }

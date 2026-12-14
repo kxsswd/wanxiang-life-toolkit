@@ -8,7 +8,7 @@ import { ChemicalRedlineChecker } from "@/modules/decoder/ChemicalRedlineChecker
 import { AlmanacRegionalExplorer } from "@/modules/almanac/AlmanacRegionalExplorer";
 import { SurvivalToolDeck } from "@/modules/survival/SurvivalToolDeck";
 import { loadAppDataset, type AppDataset } from "@/services/dataLoader";
-import { globalSearch, importKnowledgePack } from "@/services/knowledgeService";
+import { searchGlobal, importKnowledgePack } from "@/services/knowledgeService";
 import { addPriceAnchor, deletePriceAnchor } from "@/services/marketAnchorService";
 import { isTauriRuntime } from "@/services/db";
 import { CHINA_SUB_REGIONS, getRegionById } from "@/data/regions";
@@ -45,7 +45,7 @@ const TABS: Array<{ id: TabId; label: string; icon: string }> = [
 ];
 
 export function App() {
-  const { mode, setUserPreference, preference } = useSurfaceMode();
+  const { mode, effectiveMode, setMode } = useSurfaceMode();
   const [tab, setTab] = useState<TabId>("market");
   const [dataset, setDataset] = useState<AppDataset | null>(null);
   const [regionId, setRegionId] = useState<string>(() => localStorage.getItem("wanxiang_region_id") ?? "gd-prd");
@@ -107,7 +107,7 @@ export function App() {
       setHits([]);
       return;
     }
-    const res = await globalSearch(val);
+    const res = await searchGlobal(val);
     setHits(res);
   };
 
@@ -439,18 +439,18 @@ export function App() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="text-base font-semibold text-white">视觉省电模式与个人数据备份</h3>
-                      <p className="text-xs text-slate-300">当前渲染模式：{mode}（可一键导出价格锚点与收藏站点备份）</p>
+                      <p className="text-xs text-slate-300">当前渲染模式：{effectiveMode}（可一键导出价格锚点与收藏站点备份）</p>
                     </div>
                     <AdaptiveButton onClick={handleExportBackup}>导出个人数据备份 (.json)</AdaptiveButton>
                   </div>
                   <div className="flex flex-wrap gap-2 text-xs">
-                    {(["auto", "webgl", "css-frost", "solid-eco"] as const).map((m) => (
+                    {(["webgl", "css-frost", "solid-eco"] as const).map((m) => (
                       <AdaptiveButton
                         key={m}
-                        onClick={() => setUserPreference(m)}
-                        className={preference === m ? "bg-sky-500/40 border-sky-300/60" : ""}
+                        onClick={() => setMode(m)}
+                        className={mode === m ? "bg-sky-500/40 border-sky-300/60" : ""}
                       >
-                        {m === "auto" ? "自动侦测" : m === "webgl" ? "WebGL 液态玻璃" : m === "css-frost" ? "CSS 磨砂省电" : "纯色极简零耗电"}
+                        {m === "webgl" ? "WebGL 液态玻璃" : m === "css-frost" ? "CSS 磨砂省电" : "纯色极简零耗电"}
                       </AdaptiveButton>
                     ))}
                   </div>

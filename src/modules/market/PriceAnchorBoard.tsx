@@ -16,27 +16,18 @@ export interface PriceAnchor {
   id: number;
   category: string;
   symbol: string;
-  item_name: string;
-  target_buy_price: number | null;
-  target_sell_price: number | null;
-  hold_qty: number | null;
-  hold_cost: number | null;
+  label: string;
+  anchor_price: number;
+  quantity: number;
   unit: string;
+  action_type: "buy" | "sell" | "watch";
+  alert_low: number | null;
+  alert_high: number | null;
   recorded_at: string;
-  note?: string;
+  note?: string | null;
 }
 
-export interface NewPriceAnchor {
-  category: string;
-  symbol: string;
-  item_name: string;
-  target_buy_price: number | null;
-  target_sell_price: number | null;
-  hold_qty: number | null;
-  hold_cost: number | null;
-  unit: string;
-  note?: string;
-}
+export type NewPriceAnchor = Omit<PriceAnchor, "id" | "recorded_at">;
 
 export const PriceAnchorBoard: React.FC<{
   quotes: MarketQuote[];
@@ -112,13 +103,14 @@ export const PriceAnchorBoard: React.FC<{
     e.preventDefault();
     const matched = displayQuotes.find((q) => q.symbol === symbol);
     await onAddAnchor({
-      category: matched?.category ?? "metal",
+      category: matched?.category === "metal" ? "gold" : (matched?.category ?? "gold"),
       symbol,
-      item_name: itemName || matched?.name || symbol,
-      hold_qty: holdQty ? Number(holdQty) : null,
-      hold_cost: holdCost ? Number(holdCost) : null,
-      target_buy_price: buyTarget ? Number(buyTarget) : null,
-      target_sell_price: sellTarget ? Number(sellTarget) : null,
+      label: itemName || matched?.name || symbol,
+      quantity: Number(holdQty) || 1,
+      anchor_price: Number(holdCost) || matched?.price || 0,
+      action_type: "buy",
+      alert_low: buyTarget ? Number(buyTarget) : null,
+      alert_high: sellTarget ? Number(sellTarget) : null,
       unit: matched?.unit ?? "元/克",
     });
   };
@@ -196,14 +188,14 @@ export const PriceAnchorBoard: React.FC<{
         <div className="space-y-2">
           {anchors.map((a) => {
             const spot = quoteMap.get(a.symbol)?.price;
-            const pnl = spot != null && a.hold_cost != null && a.hold_qty != null
-              ? +((spot - a.hold_cost) * a.hold_qty).toFixed(2)
+            const pnl = spot != null
+              ? +((spot - a.anchor_price) * a.quantity).toFixed(2)
               : null;
             return (
               <div key={a.id} className="rounded-xl bg-white/5 border border-white/10 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div>
-                  <span className="font-semibold text-white">{a.item_name}</span>
-                  <span className="ml-2 text-slate-300">持仓 {a.hold_qty ?? "-"} · 成本 {a.hold_cost ?? "-"} {a.unit}</span>
+                  <span className="font-semibold text-white">{a.label}</span>
+                  <span className="ml-2 text-slate-300">持仓 {a.quantity} · 成本 {a.anchor_price} {a.unit}</span>
                 </div>
                 <div className="flex items-center gap-3">
                   {pnl !== null && (
