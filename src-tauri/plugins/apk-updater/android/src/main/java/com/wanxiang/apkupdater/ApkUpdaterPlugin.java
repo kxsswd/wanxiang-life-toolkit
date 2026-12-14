@@ -130,7 +130,7 @@ public class ApkUpdaterPlugin extends Plugin {
                 }
                 conn.disconnect();
 
-                Uri contentUri = FileProvider.getUriForFile(
+                Uri contentUri = ApkUpdaterFileProvider.getUriForFile(
                         activity,
                         activity.getPackageName() + ".apkupdater.fileprovider",
                         apkFile
