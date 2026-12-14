@@ -140,7 +140,7 @@ public class ApkUpdaterPlugin extends Plugin {
                 installIntent.setDataAndType(contentUri, "application/vnd.android.package-archive");
                 installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                activity.startActivity(installIntent);
+                activity.runOnUiThread(() -> activity.startActivity(installIntent));
 
                 JSObject res = new JSObject();
                 res.put("status", "installing");

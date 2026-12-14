@@ -18,5 +18,7 @@ android {
 
 dependencies {
     implementation("androidx.core:core:1.13.1")
+    compileOnly("com.fasterxml.jackson.core:jackson-core:2.18.2")
+    compileOnly("com.fasterxml.jackson.core:jackson-databind:2.18.2")
     implementation(project(":tauri-android"))
 }
