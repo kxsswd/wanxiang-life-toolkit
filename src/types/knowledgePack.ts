@@ -43,7 +43,7 @@ export interface KnowledgePackPayload {
     category: "natural" | "regenerated" | "synthetic";
     trade_aliases: string[];
     craft_variants?: string[];
-    scores: Record<string, number>;
+    scores: { breathability: number; wrinkle_resist: number; pilling_resist: number; shrink_resist: number; elasticity: number };
     blend_rules: Array<{ min_pct: number; max_pct: number; effect: string }>;
     care_warnings: string[];
     summary: string;

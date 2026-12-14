@@ -1,7 +1,11 @@
 use serde::{Deserialize, Serialize};
+#[cfg(target_os = "android")]
+use tauri::plugin::PluginHandle;
+#[cfg(target_os = "android")]
+use tauri::Manager;
 use tauri::{
-    plugin::{Builder, PluginHandle, TauriPlugin},
-    Manager, Runtime,
+    plugin::{Builder, TauriPlugin},
+    Runtime,
 };
 
 #[derive(Debug, Serialize, Deserialize)]

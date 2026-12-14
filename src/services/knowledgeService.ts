@@ -111,6 +111,14 @@ export function importKnowledgePack(payload: KnowledgePackPayload): Promise<Impo
         counts.tool_manuals++;
       }
 
+      for (const item of payload.market_quotes_cache ?? []) {
+        await db.execute(
+          `INSERT INTO market_quotes_cache (symbol, category, display_name, price, unit, change_pct, updated_at)
+           VALUES ($1,$2,$3,$4,$5,$6,$7)
+           ON CONFLICT(symbol) DO UPDATE SET category=excluded.category, display_name=excluded.display_name, price=excluded.price, unit=excluded.unit, change_pct=excluded.change_pct, updated_at=excluded.updated_at;`,
+          [item.symbol, item.category, item.name, item.price, item.unit, item.change_pct, item.updated_at]
+        );
+      }
       await rebuildSearchIndexInTx(db);
       await db.execute("COMMIT;");
       return { packId, version: payload.pack.version, counts };

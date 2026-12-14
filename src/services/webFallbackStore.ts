@@ -159,7 +159,14 @@ export function loadWebDataset(): AppDataset {
     anchors: loadWebAnchors(),
     fibers: mergeById(packs.map((p) => p.fabric_fibers)).map((f) => ({
       ...f,
-      craft_variants: f.craft_variants ?? []
+      craft_variants: f.craft_variants ?? [],
+      scores: {
+        breathability: f.scores?.breathability ?? 3,
+        wrinkle_resist: f.scores?.wrinkle_resist ?? 3,
+        pilling_resist: f.scores?.pilling_resist ?? 3,
+        shrink_resist: f.scores?.shrink_resist ?? 3,
+        elasticity: f.scores?.elasticity ?? 3,
+      }
     })),
     chemicals: mergeById(packs.map((p) => p.chemical_ingredients)).map((c) => ({
       ...c,
